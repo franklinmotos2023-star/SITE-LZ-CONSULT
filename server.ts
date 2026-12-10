@@ -126,6 +126,18 @@ async function startServer() {
     res.status(404).end();
   });
 
+  app.get("/api/showcase-assets", (_req, res) => {
+    const checkAsset = (relPath: string) =>
+      fs.existsSync(path.join(__dirname, "public", relPath)) ||
+      fs.existsSync(path.join(__dirname, "dist", relPath));
+
+    res.json({
+      hasModel: checkAsset("models/product.glb"),
+      hasFrontTexture: checkAsset("textures/front.webp"),
+      hasBackTexture: checkAsset("textures/back.webp"),
+    });
+  });
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
