@@ -307,6 +307,63 @@ async function startServer() {
     res.status(404).end();
   });
 
+  app.get("/api/instagram-shortcode-image/:shortcode", async (req, res) => {
+    const shortcode = req.params.shortcode?.trim();
+    if (!shortcode || !/^[A-Za-z0-9_-]{5,20}$/.test(shortcode)) {
+      res.status(404).end();
+      return;
+    }
+
+    // Prefer our verified local high-resolution thumbnail first for instant load
+    const localImg = readLocalFallbackFile("top-posts", `${shortcode}.jpg`);
+    if (localImg) {
+      res.setHeader("Content-Type", "image/jpeg");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.send(localImg);
+      return;
+    }
+
+    const cacheKey = `shortcode:${shortcode}`;
+    const now = Date.now();
+    const cachedImg = postImageCache.get(cacheKey);
+    if (cachedImg && cachedImg.expiresAt > now) {
+      res.setHeader("Content-Type", cachedImg.contentType);
+      res.setHeader("Cache-Control", "public, max-age=7200");
+      res.send(cachedImg.buffer);
+      return;
+    }
+
+    // Attempt live fetch via Instagram media endpoint
+    try {
+      const imgRes = await fetch(`https://www.instagram.com/p/${shortcode}/media/?size=l`, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(6000),
+      });
+      const contentType = imgRes.headers.get("content-type") || "image/jpeg";
+      if (imgRes.ok && contentType.startsWith("image/")) {
+        const buffer = Buffer.from(await imgRes.arrayBuffer());
+        if (buffer.length > 1000) {
+          postImageCache.set(cacheKey, {
+            buffer,
+            contentType,
+            expiresAt: now + POSTS_CACHE_TTL_MS,
+          });
+          res.setHeader("Content-Type", contentType);
+          res.setHeader("Cache-Control", "public, max-age=7200");
+          res.send(buffer);
+          return;
+        }
+      }
+    } catch {
+      // Fall through to 404 so frontend displays crisp collab poster
+    }
+
+    res.status(404).end();
+  });
+
   app.get("/api/showcase-assets", (_req, res) => {
     const checkAsset = (relPath: string) =>
       fs.existsSync(path.join(__dirname, "public", relPath)) ||

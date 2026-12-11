@@ -5,7 +5,9 @@ import {
   Check,
   Compass,
   Copy,
+  Flame,
   Heart,
+  Image as ImageIcon,
   Instagram,
   Layers,
   Maximize2,
@@ -29,14 +31,19 @@ interface GrowthMeasure {
   highlight?: string;
 }
 
-interface InstagramPostPreview {
+interface TopEngagementPost {
+  rank: number;
   shortcode: string;
+  date: string;
+  format: "Vídeo" | "Foto" | "Carrossel";
+  pinned?: boolean;
+  likes: string;
+  comments: string;
+  engagement: string;
+  medianMultiplier: string;
+  subject: string;
+  observation?: string;
   url: string;
-  isVideo: boolean;
-  isCarousel: boolean;
-  likes: number | null;
-  comments: number | null;
-  caption: string;
   imageUrl: string;
   fallbackImageUrl: string;
 }
@@ -69,15 +76,7 @@ export interface SuccessCase {
   howItGrew: string[];
   growthMeasures: GrowthMeasure[];
   appliedStrategies: string[];
-  recentPosts: InstagramPostPreview[];
-}
-
-function formatCompactCount(value: number | null): string | null {
-  if (value === null || Number.isNaN(value)) return null;
-  if (value >= 1000) {
-    return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1).replace(".", ",")}k`;
-  }
-  return String(value);
+  topEngagementPosts: TopEngagementPost[];
 }
 
 // Ordered strictly per user specification:
@@ -132,39 +131,76 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Exploração de ganchos virais combinada com cadência de reels e stories para reter os 126 mil novos seguidores.",
       "Expansão de cliques no link (+65%) direcionando tráfego orgânico aquecido para a oferta principal.",
     ],
-    recentPosts: [
+    topEngagementPosts: [
       {
-        shortcode: "Dgz5QrNulN9",
-        url: "https://www.instagram.com/reel/Dgz5QrNulN9/",
-        isVideo: true,
-        isCarousel: false,
-        likes: 96,
-        comments: 22,
-        caption: "Segue @paulinhodosleiloes — conteúdo recente em vídeo no perfil.",
-        imageUrl: "/api/instagram-post-image/paulinhodosleiloes/1",
-        fallbackImageUrl: "/posts/paulinhodosleiloes_1.jpg",
+        rank: 1,
+        shortcode: "DghauxWO6fR",
+        date: "04/12/2026",
+        format: "Foto",
+        likes: "9.818",
+        comments: "97",
+        engagement: "9.915",
+        medianMultiplier: "38,9x",
+        subject: "Frase de fé e gratidão",
+        url: "https://www.instagram.com/p/DghauxWO6fR/",
+        imageUrl: "/top-posts/DghauxWO6fR.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DghauxWO6fR",
       },
       {
-        shortcode: "Dgz1lBmFkpy",
-        url: "https://www.instagram.com/p/Dgz1lBmFkpy/",
-        isVideo: false,
-        isCarousel: true,
-        likes: 77,
-        comments: 2,
-        caption: "Pula pra cá enquanto o muro tá baixo.",
-        imageUrl: "/api/instagram-post-image/paulinhodosleiloes/2",
-        fallbackImageUrl: "/posts/paulinhodosleiloes_2.jpg",
+        rank: 2,
+        shortcode: "Dge-W4MOcYo",
+        date: "03/12/2026",
+        format: "Foto",
+        likes: "9.398",
+        comments: "20",
+        engagement: "9.418",
+        medianMultiplier: "36,9x",
+        subject: "Frase de fé",
+        url: "https://www.instagram.com/p/Dge-W4MOcYo/",
+        imageUrl: "/top-posts/Dge-W4MOcYo.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/Dge-W4MOcYo",
       },
       {
-        shortcode: "DgzrAwdOYRb",
-        url: "https://www.instagram.com/p/DgzrAwdOYRb/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 749,
-        comments: 4,
-        caption: "Respira. Deus ainda está escrevendo a sua história.",
-        imageUrl: "/api/instagram-post-image/paulinhodosleiloes/3",
-        fallbackImageUrl: "/posts/paulinhodosleiloes_3.jpg",
+        rank: 3,
+        shortcode: "DgZqENpu4ju",
+        date: "01/12/2026",
+        format: "Foto",
+        likes: "7.636",
+        comments: "28",
+        engagement: "7.664",
+        medianMultiplier: "30,1x",
+        subject: "Frase de fé e propósito",
+        url: "https://www.instagram.com/p/DgZqENpu4ju/",
+        imageUrl: "/top-posts/DgZqENpu4ju.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DgZqENpu4ju",
+      },
+      {
+        rank: 4,
+        shortcode: "DgC82Mjvjwi",
+        date: "22/11/2026",
+        format: "Foto",
+        likes: "6.796",
+        comments: "102",
+        engagement: "6.898",
+        medianMultiplier: "27,1x",
+        subject: "Conquista da casa própria (fé e realização)",
+        url: "https://www.instagram.com/p/DgC82Mjvjwi/",
+        imageUrl: "/top-posts/DgC82Mjvjwi.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DgC82Mjvjwi",
+      },
+      {
+        rank: 5,
+        shortcode: "DgcwTW9ltZr",
+        date: "02/12/2026",
+        format: "Foto",
+        likes: "5.936",
+        comments: "176",
+        engagement: "6.112",
+        medianMultiplier: "24,0x",
+        subject: "Antes e depois de reforma de imóvel feita com IA",
+        url: "https://www.instagram.com/p/DgcwTW9ltZr/",
+        imageUrl: "/top-posts/DgcwTW9ltZr.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DgcwTW9ltZr",
       },
     ],
   },
@@ -213,39 +249,78 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Posicionamento de nicho claro e proprietário: primeiro podcast do Ceará SC, de torcedor para torcedor.",
       "Reforço de chamada para seguir diretamente na tela e na legenda dos cortes de maior alcance.",
     ],
-    recentPosts: [
+    topEngagementPosts: [
       {
-        shortcode: "Dgyc-otRCx7",
-        url: "https://www.instagram.com/p/Dgyc-otRCx7/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 363,
-        comments: 48,
-        caption: "Melk pede R$ 3,5 milhões em ação contra Ceará, revela advogado.",
-        imageUrl: "/api/instagram-post-image/vozaocast_/1",
-        fallbackImageUrl: "/posts/vozaocast__1.jpg",
+        rank: 1,
+        shortcode: "DPe80sACWXK",
+        date: "06/10/2025",
+        format: "Vídeo",
+        likes: "21.500",
+        comments: "473",
+        engagement: "21.973",
+        medianMultiplier: "16,3x",
+        subject: "Análise da visão de jogo do Vina",
+        observation: "5.952 compartilhamentos",
+        url: "https://www.instagram.com/p/DPe80sACWXK/",
+        imageUrl: "/top-posts/DPe80sACWXK.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DPe80sACWXK",
       },
       {
-        shortcode: "Dgx3REdBep-",
-        url: "https://www.instagram.com/p/Dgx3REdBep-/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 1000,
-        comments: 54,
-        caption: "CASO MELK! Em entrevista ao Show de Bola da Sol FM.",
-        imageUrl: "/api/instagram-post-image/vozaocast_/2",
-        fallbackImageUrl: "/posts/vozaocast__2.jpg",
+        rank: 2,
+        shortcode: "DP4xijVCbQ5",
+        date: "16/10/2025",
+        format: "Vídeo",
+        likes: "7.269",
+        comments: "117",
+        engagement: "7.386",
+        medianMultiplier: "5,5x",
+        subject: "Análise do Vina em gol contra o Sport",
+        observation: "1.526 compartilhamentos",
+        url: "https://www.instagram.com/p/DP4xijVCbQ5/",
+        imageUrl: "/top-posts/DP4xijVCbQ5.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DP4xijVCbQ5",
       },
       {
-        shortcode: "DgxyvPrh9YR",
-        url: "https://www.instagram.com/p/DgxyvPrh9YR/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 805,
-        comments: 31,
-        caption: "RECONSTRUÇÃO! Visando a nova temporada do Vozão.",
-        imageUrl: "/api/instagram-post-image/vozaocast_/3",
-        fallbackImageUrl: "/posts/vozaocast__3.jpg",
+        rank: 3,
+        shortcode: "DNB5HUiOTCd",
+        date: "06/08/2025",
+        format: "Foto",
+        likes: "4.864",
+        comments: "63",
+        engagement: "4.927",
+        medianMultiplier: "3,7x",
+        subject: '"Fechado": contratação do volante Zanocelo',
+        url: "https://www.instagram.com/p/DNB5HUiOTCd/",
+        imageUrl: "/top-posts/DNB5HUiOTCd.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DNB5HUiOTCd",
+      },
+      {
+        rank: 4,
+        shortcode: "DMvBb3bO05Z",
+        date: "30/07/2025",
+        format: "Carrossel",
+        likes: "4.325",
+        comments: "28",
+        engagement: "4.353",
+        medianMultiplier: "3,2x",
+        subject: "Jogos marcantes do Vina, com pergunta ao público",
+        url: "https://www.instagram.com/p/DMvBb3bO05Z/",
+        imageUrl: "/top-posts/DMvBb3bO05Z.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DMvBb3bO05Z",
+      },
+      {
+        rank: 5,
+        shortcode: "DNjoBiyO3O0",
+        date: "20/08/2025",
+        format: "Foto",
+        likes: "3.949",
+        comments: "44",
+        engagement: "3.993",
+        medianMultiplier: "3,0x",
+        subject: "Proposta pelo atacante Janner Corozo",
+        url: "https://www.instagram.com/p/DNjoBiyO3O0/",
+        imageUrl: "/top-posts/DNjoBiyO3O0.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DNjoBiyO3O0",
       },
     ],
   },
@@ -294,39 +369,81 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Bio configurada com chamada direta de conversão para filiação pelo link.",
       "Expansão de alcance por meio de replicação dos temas virais e collabs com lideranças regionais.",
     ],
-    recentPosts: [
+    topEngagementPosts: [
       {
+        rank: 1,
+        shortcode: "DXMyPIJNtT8",
+        date: "16/04/2026",
+        format: "Vídeo",
+        likes: "420",
+        comments: "44",
+        engagement: "464",
+        medianMultiplier: "8,6x",
+        subject: "Vídeo de anúncio",
+        observation: "Collab com @generaltheophilo",
+        url: "https://www.instagram.com/p/DXMyPIJNtT8/",
+        imageUrl: "/top-posts/DXMyPIJNtT8.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DXMyPIJNtT8",
+      },
+      {
+        rank: 2,
         shortcode: "Df7i6n3N9R4",
+        date: "19/11/2026",
+        format: "Foto",
+        likes: "284",
+        comments: "43",
+        engagement: "327",
+        medianMultiplier: "6,1x",
+        subject: "Boas-vindas a um novo filiado",
+        observation: "Collab com @novo30ce",
         url: "https://www.instagram.com/p/Df7i6n3N9R4/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 281,
-        comments: 42,
-        caption: "@jeanallvs agora é NOVO! O NOVO Ceará segue crescendo.",
-        imageUrl: "/api/instagram-post-image/novojovem.ce/1",
-        fallbackImageUrl: "/posts/novojovem.ce_1.jpg",
+        imageUrl: "/top-posts/Df7i6n3N9R4.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/Df7i6n3N9R4",
       },
       {
-        shortcode: "DeUISQDFukC",
-        url: "https://www.instagram.com/p/DeUISQDFukC/",
-        isVideo: false,
-        isCarousel: true,
-        likes: 70,
-        comments: 3,
-        caption: "Sabe quem realmente criou os grandes benefícios sociais?",
-        imageUrl: "/api/instagram-post-image/novojovem.ce/2",
-        fallbackImageUrl: "/posts/novojovem.ce_2.jpg",
+        rank: 3,
+        shortcode: "DccAZCfBSKW",
+        date: "24/08/2026",
+        format: "Vídeo",
+        likes: "267",
+        comments: "13",
+        engagement: "280",
+        medianMultiplier: "5,2x",
+        subject: "Visita à Beira-Mar ouvindo comerciantes",
+        observation: "Collab com @zel_oficial",
+        url: "https://www.instagram.com/p/DccAZCfBSKW/",
+        imageUrl: "/top-posts/DccAZCfBSKW.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DccAZCfBSKW",
       },
       {
-        shortcode: "DeLWecLuD2d",
-        url: "https://www.instagram.com/reel/DeLWecLuD2d/",
-        isVideo: true,
-        isCarousel: false,
-        likes: 123,
-        comments: 23,
-        caption: "Que ironia, não? — Reel recente no perfil.",
-        imageUrl: "/api/instagram-post-image/novojovem.ce/3",
-        fallbackImageUrl: "/posts/novojovem.ce_3.jpg",
+        rank: 4,
+        shortcode: "DctyLXMPZYy",
+        date: "31/08/2026",
+        format: "Vídeo",
+        likes: "226",
+        comments: "32",
+        engagement: "258",
+        medianMultiplier: "4,8x",
+        subject: "Visita ao comércio do Buraco da Gia",
+        observation: "Collab com @zel_oficial",
+        url: "https://www.instagram.com/p/DctyLXMPZYy/",
+        imageUrl: "/top-posts/DctyLXMPZYy.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DctyLXMPZYy",
+      },
+      {
+        rank: 5,
+        shortcode: "DXsMPKPDMIh",
+        date: "28/04/2026",
+        format: "Vídeo",
+        likes: "159",
+        comments: "37",
+        engagement: "196",
+        medianMultiplier: "3,6x",
+        subject: "Chamada para jovens tirarem o título de eleitor",
+        observation: "Collab com @novojovem.pe_",
+        url: "https://www.instagram.com/p/DXsMPKPDMIh/",
+        imageUrl: "/top-posts/DXsMPKPDMIh.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DXsMPKPDMIh",
       },
     ],
   },
@@ -375,39 +492,80 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Construção ativa de comunidade e conversas reais na seção de comentários.",
       "Modelagem de variações a partir dos ganchos e formatos validados nos dois reels virais.",
     ],
-    recentPosts: [
+    topEngagementPosts: [
       {
-        shortcode: "DgXQnzfv0PS",
-        url: "https://www.instagram.com/p/DgXQnzfv0PS/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 5,
-        comments: 1,
-        caption: "Publicação recente no feed de @marcaodaema.",
-        imageUrl: "/api/instagram-post-image/marcaodaema/1",
-        fallbackImageUrl: "/posts/marcaodaema_1.jpg",
+        rank: 1,
+        shortcode: "DaqwQ9qJrw9",
+        date: "11/07/2026",
+        format: "Vídeo",
+        pinned: true,
+        likes: "8.088",
+        comments: "648",
+        engagement: "8.736",
+        medianMultiplier: "301,2x",
+        subject: "Vídeo sobre obter a cidadania paraguaia",
+        observation: "153 mil views · 1.054 compart.",
+        url: "https://www.instagram.com/p/DaqwQ9qJrw9/",
+        imageUrl: "/top-posts/DaqwQ9qJrw9.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DaqwQ9qJrw9",
       },
       {
-        shortcode: "DgTJhdLumtV",
-        url: "https://www.instagram.com/reel/DgTJhdLumtV/",
-        isVideo: true,
-        isCarousel: false,
-        likes: 10,
-        comments: 0,
-        caption: "Reel recente publicado em @marcaodaema.",
-        imageUrl: "/api/instagram-post-image/marcaodaema/2",
-        fallbackImageUrl: "/posts/marcaodaema_2.jpg",
+        rank: 2,
+        shortcode: "DaJU6nqArBg",
+        date: "28/06/2026",
+        format: "Vídeo",
+        pinned: true,
+        likes: "4.843",
+        comments: "205",
+        engagement: "5.048",
+        medianMultiplier: "174,1x",
+        subject: "Homenagem em memória de familiares",
+        observation: "325 mil views · 259 compart.",
+        url: "https://www.instagram.com/p/DaJU6nqArBg/",
+        imageUrl: "/top-posts/DaJU6nqArBg.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DaJU6nqArBg",
       },
       {
-        shortcode: "DgOB7uDpT9Q",
-        url: "https://www.instagram.com/p/DgOB7uDpT9Q/",
-        isVideo: false,
-        isCarousel: true,
-        likes: 27,
-        comments: 1,
-        caption: "Carrossel editorial recente em @marcaodaema.",
-        imageUrl: "/api/instagram-post-image/marcaodaema/3",
-        fallbackImageUrl: "/posts/marcaodaema_3.jpg",
+        rank: 3,
+        shortcode: "De7EzArBTbM",
+        date: "25/10/2026",
+        format: "Vídeo",
+        likes: "188",
+        comments: "25",
+        engagement: "213",
+        medianMultiplier: "7,3x",
+        subject: "Vídeo de opinião sobre política",
+        url: "https://www.instagram.com/p/De7EzArBTbM/",
+        imageUrl: "/top-posts/De7EzArBTbM.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/De7EzArBTbM",
+      },
+      {
+        rank: 4,
+        shortcode: "DfPhAp0OEK9",
+        date: "02/11/2026",
+        format: "Vídeo",
+        likes: "103",
+        comments: "31",
+        engagement: "134",
+        medianMultiplier: "4,6x",
+        subject: "Vídeo de opinião sobre política",
+        url: "https://www.instagram.com/p/DfPhAp0OEK9/",
+        imageUrl: "/top-posts/DfPhAp0OEK9.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DfPhAp0OEK9",
+      },
+      {
+        rank: 5,
+        shortcode: "DfVCvEsuVSr",
+        date: "04/11/2026",
+        format: "Foto",
+        likes: "78",
+        comments: "35",
+        engagement: "113",
+        medianMultiplier: "3,9x",
+        subject: "Desabafo sobre a situação do país",
+        url: "https://www.instagram.com/p/DfVCvEsuVSr/",
+        imageUrl: "/top-posts/DfVCvEsuVSr.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DfVCvEsuVSr",
       },
     ],
   },
@@ -456,39 +614,51 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Bio objetiva evidenciando especialidade em scooters, 20 anos de mercado e link direto para o WhatsApp.",
       "Ações de mídia local e reels curtos de antes/depois por modelo para gerar conversas de venda.",
     ],
-    recentPosts: [
+    topEngagementPosts: [
       {
-        shortcode: "DgxKRRvt46_",
-        url: "https://www.instagram.com/reel/DgxKRRvt46_/",
-        isVideo: true,
-        isCarousel: false,
-        likes: 9,
-        comments: 1,
-        caption: "Reel recente de oficina e revisão em @franklin.motos.",
-        imageUrl: "/api/instagram-post-image/franklin.motos/1",
-        fallbackImageUrl: "/posts/franklin.motos_1.jpg",
+        rank: 1,
+        shortcode: "DadYu4kx8Ij",
+        date: "06/07/2026",
+        format: "Vídeo",
+        likes: "174",
+        comments: "22",
+        engagement: "196",
+        medianMultiplier: "17,8x",
+        subject: '"É scooter? Traz na Franklin", com endereço',
+        observation: "48 compartilhamentos",
+        url: "https://www.instagram.com/p/DadYu4kx8Ij/",
+        imageUrl: "/top-posts/DadYu4kx8Ij.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DadYu4kx8Ij",
       },
       {
-        shortcode: "DgvawqCAuK1",
-        url: "https://www.instagram.com/reel/DgvawqCAuK1/",
-        isVideo: true,
-        isCarousel: false,
-        likes: 5,
-        comments: 0,
-        caption: "Ela chegou assim: desmontada até o chassi. Limpeza completa.",
-        imageUrl: "/api/instagram-post-image/franklin.motos/2",
-        fallbackImageUrl: "/posts/franklin.motos_2.jpg",
+        rank: 2,
+        shortcode: "DefR7pMgqAd",
+        date: "14/10/2026",
+        format: "Vídeo",
+        likes: "163",
+        comments: "28",
+        engagement: "191",
+        medianMultiplier: "17,4x",
+        subject: "Revisão de Honda PCX",
+        observation: "41 compartilhamentos",
+        url: "https://www.instagram.com/p/DefR7pMgqAd/",
+        imageUrl: "/top-posts/DefR7pMgqAd.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DefR7pMgqAd",
       },
       {
-        shortcode: "DgqPc1HAd2i",
-        url: "https://www.instagram.com/reel/DgqPc1HAd2i/",
-        isVideo: true,
-        isCarousel: false,
-        likes: 4,
-        comments: 0,
-        caption: "Antes e depois: Honda Bros 160 restaurada na loja.",
-        imageUrl: "/api/instagram-post-image/franklin.motos/3",
-        fallbackImageUrl: "/posts/franklin.motos_3.jpg",
+        rank: 3,
+        shortcode: "De-Qe0nDAZz",
+        date: "26/10/2026",
+        format: "Vídeo",
+        likes: "34",
+        comments: "3",
+        engagement: "37",
+        medianMultiplier: "3,4x",
+        subject: "Anúncio de duas PCX 150 2016 à venda",
+        observation: "14 compartilhamentos",
+        url: "https://www.instagram.com/p/De-Qe0nDAZz/",
+        imageUrl: "/top-posts/De-Qe0nDAZz.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/De-Qe0nDAZz",
       },
     ],
   },
@@ -537,39 +707,80 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Distribuição multiplataforma conectando Instagram e TikTok (+40 milhões de visualizações/mês).",
       "Transformação de formatos campeões (como o corte de 159 mil views) em séries recorrentes com chamada para seguir.",
     ],
-    recentPosts: [
+    topEngagementPosts: [
       {
-        shortcode: "Dg0GyZDyyKN",
-        url: "https://www.instagram.com/p/Dg0GyZDyyKN/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 60,
-        comments: 1,
-        caption: "PRÉ-TEMPORADA ALVINEGRA! Cobertura diária no @futcearense.",
-        imageUrl: "/api/instagram-post-image/futcearense/1",
-        fallbackImageUrl: "/posts/futcearense_1.jpg",
+        rank: 1,
+        shortcode: "DVmRHtOj-B3",
+        date: "07/03/2026",
+        format: "Foto",
+        pinned: true,
+        likes: "5.295",
+        comments: "386",
+        engagement: "5.681",
+        medianMultiplier: "8,5x",
+        subject: "Nota de falecimento de integrante do portal",
+        observation: "Fixado no perfil",
+        url: "https://www.instagram.com/p/DVmRHtOj-B3/",
+        imageUrl: "/top-posts/DVmRHtOj-B3.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DVmRHtOj-B3",
       },
       {
-        shortcode: "Dgz_hJNNij5",
-        url: "https://www.instagram.com/p/Dgz_hJNNij5/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 79,
-        comments: 2,
-        caption: "ATACANTE NA BARRA! Ferroviário Atlético Clube anuncia reforço.",
-        imageUrl: "/api/instagram-post-image/futcearense/2",
-        fallbackImageUrl: "/posts/futcearense_2.jpg",
+        rank: 2,
+        shortcode: "DgxeqqoN787",
+        date: "10/12/2026",
+        format: "Vídeo",
+        likes: "3.202",
+        comments: "272",
+        engagement: "3.474",
+        medianMultiplier: "5,2x",
+        subject: "Entrevista do atacante Ciel",
+        observation: "288 compartilhamentos",
+        url: "https://www.instagram.com/p/DgxeqqoN787/",
+        imageUrl: "/top-posts/DgxeqqoN787.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DgxeqqoN787",
       },
       {
-        shortcode: "DgzzmMwNaDg",
-        url: "https://www.instagram.com/p/DgzzmMwNaDg/",
-        isVideo: false,
-        isCarousel: false,
-        likes: 680,
-        comments: 12,
-        caption: "MAIS UMA SAÍDA! Fortaleza anunciou novidade no elenco.",
-        imageUrl: "/api/instagram-post-image/futcearense/3",
-        fallbackImageUrl: "/posts/futcearense_3.jpg",
+        rank: 3,
+        shortcode: "DgyDvIWS6B4",
+        date: "10/12/2026",
+        format: "Foto",
+        likes: "2.939",
+        comments: "464",
+        engagement: "3.403",
+        medianMultiplier: "5,1x",
+        subject: "Notícia: Ceará multado (muito debate nos comentários)",
+        url: "https://www.instagram.com/p/DgyDvIWS6B4/",
+        imageUrl: "/top-posts/DgyDvIWS6B4.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DgyDvIWS6B4",
+      },
+      {
+        rank: 4,
+        shortcode: "DguwlhWtMj2",
+        date: "09/12/2026",
+        format: "Foto",
+        likes: "2.545",
+        comments: "23",
+        engagement: "2.568",
+        medianMultiplier: "3,9x",
+        subject: "Renovação de Lucas Sasha no Fortaleza",
+        url: "https://www.instagram.com/p/DguwlhWtMj2/",
+        imageUrl: "/top-posts/DguwlhWtMj2.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DguwlhWtMj2",
+      },
+      {
+        rank: 5,
+        shortcode: "DgyX8FKonNl",
+        date: "10/12/2026",
+        format: "Vídeo",
+        likes: "2.452",
+        comments: "41",
+        engagement: "2.493",
+        medianMultiplier: "3,7x",
+        subject: "Gol de atleta cria do futebol cearense na Juventus",
+        observation: "326 compartilhamentos",
+        url: "https://www.instagram.com/p/DgyX8FKonNl/",
+        imageUrl: "/top-posts/DgyX8FKonNl.jpg",
+        fallbackImageUrl: "/api/instagram-shortcode-image/DgyX8FKonNl",
       },
     ],
   },
@@ -582,13 +793,11 @@ export const SuccessCases: React.FC = () => {
   const [copiedIndex, setCopiedIndex] = useState<string | null>(null);
   const [imageStage, setImageStage] = useState<Record<string, "live" | "local" | "failed">>({});
   const [postImageStage, setPostImageStage] = useState<
-    Record<string, "live" | "local" | "failed">
-  >({});
-  const [livePostsByUser, setLivePostsByUser] = useState<
-    Record<string, InstagramPostPreview[]>
+    Record<string, "local" | "proxy" | "failed">
   >({});
   const [selectedCase, setSelectedCase] = useState<SuccessCase | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>("metricas");
+  const [onlyVideos, setOnlyVideos] = useState<boolean>(false);
   const [modalTilt, setModalTilt] = useState<{ rx: number; ry: number; gx: number; gy: number }>({
     rx: 0,
     ry: 0,
@@ -604,6 +813,7 @@ export const SuccessCases: React.FC = () => {
   const openCaseDetails = useCallback((item: SuccessCase, tab: DetailTab = "metricas") => {
     setSelectedCase(item);
     setActiveTab(tab);
+    setOnlyVideos(false);
     setModalTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   }, []);
 
@@ -611,31 +821,6 @@ export const SuccessCases: React.FC = () => {
     setSelectedCase(null);
     setModalTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   }, []);
-
-  // Fetch freshest latest 3 posts from Instagram when opening case details
-  useEffect(() => {
-    if (!selectedCase) return;
-    const username = selectedCase.username;
-    if (livePostsByUser[username]) return;
-
-    let cancelled = false;
-    fetch(`/api/instagram-posts/${encodeURIComponent(username)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data?.posts?.length) return;
-        setLivePostsByUser((prev) => ({
-          ...prev,
-          [username]: data.posts.slice(0, 3),
-        }));
-      })
-      .catch(() => {
-        // Keep bundled recentPosts fallback seamlessly
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedCase, livePostsByUser]);
 
   // Lock background scroll and allow Escape key to close the detail modal
   useEffect(() => {
@@ -673,13 +858,13 @@ export const SuccessCases: React.FC = () => {
     });
   };
 
-  const handlePostImageError = (key: string) => {
+  const handlePostImageError = (shortcode: string) => {
     setPostImageStage((prev) => {
-      const current = prev[key] ?? "live";
-      if (current === "live") {
-        return { ...prev, [key]: "local" };
+      const current = prev[shortcode] ?? "local";
+      if (current === "local") {
+        return { ...prev, [shortcode]: "proxy" };
       }
-      return { ...prev, [key]: "failed" };
+      return { ...prev, [shortcode]: "failed" };
     });
   };
 
@@ -719,8 +904,17 @@ export const SuccessCases: React.FC = () => {
     setModalTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   };
 
-  const activePosts = selectedCase
-    ? livePostsByUser[selectedCase.username] ?? selectedCase.recentPosts
+  const selectedVideoCount = selectedCase
+    ? selectedCase.topEngagementPosts.filter((p) => p.format === "Vídeo").length
+    : 0;
+  const hasMixedFormats =
+    selectedCase !== null &&
+    selectedVideoCount > 0 &&
+    selectedVideoCount < selectedCase.topEngagementPosts.length;
+  const displayedTopPosts = selectedCase
+    ? onlyVideos && selectedVideoCount > 0
+      ? selectedCase.topEngagementPosts.filter((p) => p.format === "Vídeo")
+      : selectedCase.topEngagementPosts
     : [];
 
   return (
@@ -1098,7 +1292,7 @@ export const SuccessCases: React.FC = () => {
                       }`}
                     >
                       <BarChart3 className="w-3.5 h-3.5" />
-                      <span>Métricas & Prévia</span>
+                      <span>Métricas & Top Posts</span>
                     </button>
                     <button
                       type="button"
@@ -1126,7 +1320,7 @@ export const SuccessCases: React.FC = () => {
                     </button>
                   </div>
 
-                  {/* TAB 1: MÉTRICAS AMPLIADAS + PRÉVIA DAS ÚLTIMAS 3 POSTAGENS DO INSTAGRAM */}
+                  {/* TAB 1: MÉTRICAS AMPLIADAS + CONTEÚDOS COM MAIOR ENGAJAMENTO */}
                   {activeTab === "metricas" && (
                     <div className="mt-5 space-y-5">
                       <div
@@ -1154,106 +1348,193 @@ export const SuccessCases: React.FC = () => {
                         ))}
                       </div>
 
-                      {/* PRÉVIA DAS ÚLTIMAS 3 POSTAGENS DO PERFIL NO INSTAGRAM */}
+                      {/* RANKING DE VÍDEOS & POSTS COM MAIOR ENGAJAMENTO */}
                       <div className="p-4 sm:p-5 rounded-2xl bg-black border border-white/15">
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                           <div className="flex items-center gap-2">
-                            <Instagram className="w-3.5 h-3.5 text-white" />
-                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-300 font-bold">
-                              PRÉVIA DAS ÚLTIMAS 3 POSTAGENS
+                            <Flame className="w-3.5 h-3.5 text-white" />
+                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-200 font-bold">
+                              {selectedVideoCount === selectedCase.topEngagementPosts.length
+                                ? "VÍDEOS COM MAIOR ENGAJAMENTO"
+                                : "CONTEÚDOS COM MAIOR ENGAJAMENTO"}
                             </span>
                           </div>
-                          <a
-                            href={selectedCase.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-neutral-400 hover:text-white transition-colors"
-                          >
-                            <span>{selectedCase.handle}</span>
-                            <ArrowUpRight className="w-3 h-3" />
-                          </a>
+
+                          <div className="flex items-center gap-2">
+                            {hasMixedFormats && (
+                              <div className="inline-flex items-center p-0.5 rounded-lg bg-neutral-900 border border-white/15">
+                                <button
+                                  type="button"
+                                  onClick={() => setOnlyVideos(false)}
+                                  className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold transition-colors cursor-pointer ${
+                                    !onlyVideos
+                                      ? "bg-white text-black"
+                                      : "text-neutral-400 hover:text-white"
+                                  }`}
+                                >
+                                  Top {selectedCase.topEngagementPosts.length}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setOnlyVideos(true)}
+                                  className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold transition-colors cursor-pointer ${
+                                    onlyVideos
+                                      ? "bg-white text-black"
+                                      : "text-neutral-400 hover:text-white"
+                                  }`}
+                                >
+                                  Vídeos ({selectedVideoCount})
+                                </button>
+                              </div>
+                            )}
+
+                            <a
+                              href={
+                                selectedVideoCount > 0
+                                  ? `https://www.instagram.com/${selectedCase.username}/reels/`
+                                  : selectedCase.url
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-neutral-400 hover:text-white transition-colors"
+                            >
+                              <span>{selectedVideoCount > 0 ? "Aba Reels" : selectedCase.handle}</span>
+                              <ArrowUpRight className="w-3 h-3" />
+                            </a>
+                          </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          {activePosts.slice(0, 3).map((post, idx) => {
-                            const imgKey = `${selectedCase.username}:${post.shortcode}:${idx}`;
-                            const stage = postImageStage[imgKey] ?? "live";
-                            const likesLabel = formatCompactCount(post.likes);
-                            const commentsLabel = formatCompactCount(post.comments);
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {displayedTopPosts.map((post) => {
+                            const isTopOne = post.rank === 1;
+                            const isVideo = post.format === "Vídeo";
+                            const isCarousel = post.format === "Carrossel";
+                            const stage = postImageStage[post.shortcode] ?? "local";
 
                             return (
                               <a
-                                key={post.shortcode || idx}
+                                key={`${selectedCase.username}-${post.shortcode}`}
                                 href={post.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Abrir postagem ${idx + 1} de ${selectedCase.name} no Instagram`}
-                                className="group/post rounded-xl overflow-hidden bg-neutral-950 border border-white/15 hover:border-white transition-all flex flex-col"
+                                aria-label={`Abrir conteúdo #${post.rank} (${post.subject}) de ${selectedCase.name} no Instagram`}
+                                className={`group/post rounded-xl overflow-hidden bg-neutral-950 border transition-all flex flex-col ${
+                                  isTopOne
+                                    ? "border-white/45 hover:border-white"
+                                    : "border-white/15 hover:border-white"
+                                }`}
                               >
-                                {/* Post Thumbnail */}
+                                {/* Real Instagram Post Thumbnail Preview */}
                                 <div className="relative aspect-square w-full bg-neutral-900 overflow-hidden">
                                   {stage !== "failed" ? (
                                     <img
-                                      src={stage === "live" ? post.imageUrl : post.fallbackImageUrl}
-                                      alt={post.caption || `Postagem ${idx + 1} de ${selectedCase.name}`}
-                                      onError={() => handlePostImageError(imgKey)}
+                                      src={stage === "local" ? post.imageUrl : post.fallbackImageUrl}
+                                      alt={post.subject}
+                                      onError={() => handlePostImageError(post.shortcode)}
                                       className="w-full h-full object-cover transition-transform duration-500 group-hover/post:scale-105"
                                     />
                                   ) : (
-                                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-neutral-500">
-                                      <Instagram className="w-6 h-6" />
-                                      <span className="font-mono text-[10px]">Ver no Instagram</span>
+                                    <div className="w-full h-full relative flex flex-col items-center justify-center gap-2 p-3 text-center bg-gradient-to-br from-neutral-900 via-neutral-950 to-black">
+                                      <div className="w-11 h-11 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-white group-hover/post:scale-110 transition-transform">
+                                        {isVideo ? (
+                                          <Play className="w-4 h-4 fill-white ml-0.5" />
+                                        ) : isCarousel ? (
+                                          <Layers className="w-4 h-4" />
+                                        ) : (
+                                          <ImageIcon className="w-4 h-4" />
+                                        )}
+                                      </div>
+                                      <span className="font-mono text-[9px] uppercase tracking-widest text-neutral-300 font-bold">
+                                        {post.observation || `${post.format} · ${selectedCase.handle}`}
+                                      </span>
                                     </div>
                                   )}
 
-                                  {/* Media Type Indicator (Reel / Carrossel) */}
-                                  {(post.isVideo || post.isCarousel) && (
-                                    <div className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/75 border border-white/25 text-white">
-                                      {post.isVideo ? (
-                                        <Play className="w-3 h-3 fill-white" />
-                                      ) : (
-                                        <Layers className="w-3 h-3" />
-                                      )}
-                                    </div>
-                                  )}
+                                  {/* Top-Left Rank & Pinned Badge */}
+                                  <div className="absolute top-2 left-2 flex items-center gap-1">
+                                    <span
+                                      className={`px-1.5 py-0.5 rounded-md font-mono text-[10px] font-black leading-none ${
+                                        isTopOne
+                                          ? "bg-white text-black shadow-sm"
+                                          : "bg-black/80 text-white border border-white/25"
+                                      }`}
+                                    >
+                                      #{post.rank}
+                                    </span>
+                                    {post.pinned && (
+                                      <span className="px-1.5 py-0.5 rounded-md bg-black/80 border border-white/25 font-mono text-[9px] font-bold uppercase text-white leading-none">
+                                        Fixado
+                                      </span>
+                                    )}
+                                  </div>
 
-                                  {/* Subtle bottom hover overlay with direct link hint */}
-                                  <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between text-[10px] font-mono text-white">
-                                    <div className="flex items-center gap-2.5">
-                                      {likesLabel && (
-                                        <span className="inline-flex items-center gap-1 font-bold">
-                                          <Heart className="w-3 h-3" />
-                                          {likesLabel}
-                                        </span>
-                                      )}
-                                      {commentsLabel && (
-                                        <span className="inline-flex items-center gap-1 text-neutral-300">
-                                          <MessageCircle className="w-3 h-3" />
-                                          {commentsLabel}
-                                        </span>
-                                      )}
+                                  {/* Top-Right Format Icon + Median Multiplier */}
+                                  <div className="absolute top-2 right-2 flex items-center gap-1">
+                                    <span className="px-1.5 py-0.5 rounded-md bg-black/80 border border-white/25 font-mono text-[9px] font-black text-white leading-none tabular-nums">
+                                      {post.medianMultiplier}
+                                    </span>
+                                    {(isVideo || isCarousel) && (
+                                      <span className="p-1 rounded-md bg-black/80 border border-white/25 text-white">
+                                        {isVideo ? (
+                                          <Play className="w-2.5 h-2.5 fill-white" />
+                                        ) : (
+                                          <Layers className="w-2.5 h-2.5" />
+                                        )}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {/* Bottom Gradient Overlay with Likes, Comments & External Arrow */}
+                                  <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex items-center justify-between text-[10px] font-mono text-white">
+                                    <div className="flex items-center gap-2">
+                                      <span className="inline-flex items-center gap-1 font-bold">
+                                        <Heart className="w-3 h-3" />
+                                        {post.likes}
+                                      </span>
+                                      <span className="inline-flex items-center gap-1 text-neutral-300">
+                                        <MessageCircle className="w-3 h-3" />
+                                        {post.comments}
+                                      </span>
                                     </div>
-                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-75 group-hover/post:opacity-100 group-hover/post:translate-x-0.5 group-hover/post:-translate-y-0.5 transition-all" />
+                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover/post:opacity-100 group-hover/post:translate-x-0.5 group-hover/post:-translate-y-0.5 transition-all" />
                                   </div>
                                 </div>
 
-                                {/* Caption Excerpt */}
-                                <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
-                                  <p className="text-[11px] text-neutral-300 leading-snug line-clamp-2">
-                                    {post.caption || `Publicação recente em ${selectedCase.handle}`}
-                                  </p>
-                                  <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500 group-hover/post:text-white transition-colors">
-                                    {post.isVideo
-                                      ? "Abrir Reel ↗"
-                                      : post.isCarousel
-                                      ? "Abrir Carrossel ↗"
-                                      : "Abrir Post ↗"}
-                                  </span>
+                                {/* Caption, Date, Observation & Total Engagement */}
+                                <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                                  <div>
+                                    <p className="text-[11px] font-bold text-white leading-snug line-clamp-2">
+                                      {post.subject}
+                                    </p>
+                                    <p className="mt-1 font-mono text-[9px] text-neutral-400 leading-snug">
+                                      {post.date}
+                                      {post.observation ? ` · ${post.observation}` : ""}
+                                    </p>
+                                  </div>
+
+                                  <div className="pt-1.5 border-t border-white/10 flex items-center justify-between gap-1 font-mono text-[9px]">
+                                    <span className="text-white font-black tabular-nums">
+                                      {post.engagement} engaj.
+                                    </span>
+                                    <span className="uppercase tracking-wider text-neutral-400 group-hover/post:text-white transition-colors">
+                                      {isVideo
+                                        ? "Abrir Vídeo ↗"
+                                        : isCarousel
+                                        ? "Carrossel ↗"
+                                        : "Abrir Post ↗"}
+                                    </span>
+                                  </div>
                                 </div>
                               </a>
                             );
                           })}
                         </div>
+
+                        <p className="mt-3.5 pt-3 border-t border-white/10 font-mono text-[10px] text-neutral-500">
+                          {selectedCase.username === "novojovem.ce"
+                            ? "Todos os 5 posts são collabs publicadas em parceria com outras contas · engajamento = curtidas + comentários"
+                            : "Engajamento = curtidas + comentários · amostra dos 24–48 posts recentes + fixados (11/12/2026)"}
+                        </p>
                       </div>
 
                       <p className="font-mono text-[10px] text-neutral-500">
