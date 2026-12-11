@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { motion } from "motion/react";
 import { PortfolioHub } from "./components/PortfolioHub";
 import { SuccessCases } from "./components/SuccessCases";
@@ -28,11 +28,6 @@ export default function App() {
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const linksSectionRef = useRef<HTMLElement | null>(null);
   const casesSectionRef = useRef<HTMLElement | null>(null);
-
-  const canvaUrl =
-    "https://www.canva.com/design/DAG2D7eJMPI/hAnK1EWaEXChO0EjhDrmvg/view?utlId=hae901ba460%231";
-  const driveUrl =
-    "https://drive.google.com/drive/u/1/folders/1OU6-hHnKodC33m1cKiYBYAvQbFkLypXT";
 
   const scrollToSection = useCallback((index: number) => {
     const targets = [
@@ -118,7 +113,7 @@ export default function App() {
             </span>
           </a>
 
-          {/* Zone 2: Aba Apresentação & Drive */}
+          {/* Zone 2: Portfólio nav link */}
           <nav className="flex items-center gap-6 text-xs font-bold uppercase tracking-wider">
             <a
               href="#apresentacao-drive"
@@ -132,25 +127,24 @@ export default function App() {
                   : "text-black border-black"
               }`}
             >
-              Apresentação & Drive
+              Portfólio
             </a>
           </nav>
 
           {/* Zone 3: 1 primary action */}
           <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={canvaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-500 whitespace-nowrap shrink-0 shadow-sm ${
+            <button
+              type="button"
+              onClick={() => scrollToSection(2)}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-500 whitespace-nowrap shrink-0 shadow-sm cursor-pointer ${
                 isDarkPalette
                   ? "bg-white hover:bg-neutral-200 text-black"
                   : "bg-black hover:bg-neutral-800 text-white"
               }`}
             >
-              <span>Abrir no Canva</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+              <span>Cases de Sucesso</span>
+              <ArrowDown className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </header>
@@ -159,7 +153,7 @@ export default function App() {
       <div className="fixed left-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex flex-col items-center gap-2.5">
         {[
           { idx: 0, label: "Início" },
-          { idx: 1, label: "Apresentação & Drive" },
+          { idx: 1, label: "Portfólio" },
           { idx: 2, label: "Cases de Sucesso" },
         ].map((step) => (
           <button
@@ -230,7 +224,7 @@ export default function App() {
                 onClick={() => scrollToSection(1)}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-300 hover:border-black bg-white hover:bg-black hover:text-white text-black text-xs font-bold transition-all whitespace-nowrap shrink-0 group cursor-pointer"
               >
-                <span>Apresentação & Drive</span>
+                <span>Ver Portfólio</span>
                 <ArrowDown className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" />
               </button>
               <button
@@ -245,7 +239,7 @@ export default function App() {
         </section>
 
         {/* ============================================================
-            SEÇÃO 2: MEIO — LINKS CANVA E GOOGLE DRIVE
+            SEÇÃO 2: MEIO — PORTFÓLIO AUDIOVISUAL
            ============================================================ */}
         <section
           id="apresentacao-drive"
@@ -255,7 +249,7 @@ export default function App() {
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-6xl mx-auto w-full"
           >
@@ -263,13 +257,13 @@ export default function App() {
               <div className="flex items-center justify-center gap-2 text-xs font-mono uppercase tracking-widest text-neutral-500 font-bold">
                 <span>01</span>
                 <span aria-hidden="true">·</span>
-                <span>MATERIAIS ESTRATÉGICOS</span>
+                <span>ACERVO AUDIOVISUAL</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-display font-black tracking-tight text-black uppercase">
-                Apresentação & Drive
+                Portfólio de Produções
               </h2>
               <p className="text-sm text-neutral-600 leading-relaxed">
-                Acesse a apresentação interativa desenvolvida no Canva ou navegue pelo repositório completo de projetos no Google Drive.
+                Seleção de edições, cortes virais, campanhas e produções audiovisuais organizadas por categoria. Clique em qualquer capa para assistir.
               </p>
             </div>
 
@@ -322,25 +316,22 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-neutral-400">
-                  <a
-                    href={canvaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors flex items-center gap-1 whitespace-nowrap shrink-0"
-                  >
-                    <span>Apresentação Canva</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={driveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors flex items-center gap-1 whitespace-nowrap shrink-0"
-                  >
-                    <span>Google Drive</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
                   <button
+                    type="button"
+                    onClick={() => scrollToSection(1)}
+                    className="hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Portfólio
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection(2)}
+                    className="hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Cases de Sucesso
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => scrollToSection(0)}
                     className="hover:text-white transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                   >

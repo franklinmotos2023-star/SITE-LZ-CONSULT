@@ -39,9 +39,11 @@ interface CachedPosts {
 
 const AVATAR_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 const POSTS_CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const DRIVE_THUMB_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 const avatarCache = new Map<string, CachedAvatar>();
 const postsCache = new Map<string, CachedPosts>();
 const postImageCache = new Map<string, CachedAvatar>();
+const driveThumbCache = new Map<string, CachedAvatar>();
 
 async function fetchLiveInstagramAvatar(
   username: string
@@ -359,6 +361,57 @@ async function startServer() {
       }
     } catch {
       // Fall through to 404 so frontend displays crisp collab poster
+    }
+
+    res.status(404).end();
+  });
+
+  app.get("/api/drive-thumbnail/:fileId", async (req, res) => {
+    const fileId = req.params.fileId?.trim();
+    if (!fileId || !/^[A-Za-z0-9_-]{10,80}$/.test(fileId)) {
+      res.status(404).end();
+      return;
+    }
+
+    const now = Date.now();
+    const cached = driveThumbCache.get(fileId);
+    if (cached && cached.expiresAt > now) {
+      res.setHeader("Content-Type", cached.contentType);
+      res.setHeader("Cache-Control", "public, max-age=21600");
+      res.send(cached.buffer);
+      return;
+    }
+
+    try {
+      const thumbRes = await fetch(
+        `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w800`,
+        {
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          },
+          redirect: "follow",
+          signal: AbortSignal.timeout(7000),
+        }
+      );
+
+      const contentType = thumbRes.headers.get("content-type") || "image/jpeg";
+      if (thumbRes.ok && contentType.startsWith("image/")) {
+        const buffer = Buffer.from(await thumbRes.arrayBuffer());
+        if (buffer.length > 500) {
+          driveThumbCache.set(fileId, {
+            buffer,
+            contentType,
+            expiresAt: now + DRIVE_THUMB_TTL_MS,
+          });
+          res.setHeader("Content-Type", contentType);
+          res.setHeader("Cache-Control", "public, max-age=21600");
+          res.send(buffer);
+          return;
+        }
+      }
+    } catch {
+      // Fall through to 404 so frontend displays styled monochrome poster
     }
 
     res.status(404).end();
