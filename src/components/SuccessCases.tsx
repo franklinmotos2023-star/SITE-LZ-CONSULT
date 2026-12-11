@@ -5,8 +5,12 @@ import {
   Check,
   Compass,
   Copy,
+  Heart,
   Instagram,
+  Layers,
   Maximize2,
+  MessageCircle,
+  Play,
   Sparkles,
   TrendingUp,
   X,
@@ -25,9 +29,16 @@ interface GrowthMeasure {
   highlight?: string;
 }
 
-interface ReelBar {
-  label: string;
-  value: number;
+interface InstagramPostPreview {
+  shortcode: string;
+  url: string;
+  isVideo: boolean;
+  isCarousel: boolean;
+  likes: number | null;
+  comments: number | null;
+  caption: string;
+  imageUrl: string;
+  fallbackImageUrl: string;
 }
 
 export interface SuccessCase {
@@ -52,18 +63,21 @@ export interface SuccessCase {
   growthPercent: number;
   presentation: string;
   deliverables: string;
-  // Expanded PDF details (shown strictly inside "Ver Case em Detalhes")
   detailHeadline: string;
   detailSourceNote: string;
   expandedMetrics: MetricTile[];
   howItGrew: string[];
   growthMeasures: GrowthMeasure[];
   appliedStrategies: string[];
-  reelsChart?: {
-    medianLabel: string;
-    medianValue: number;
-    bars: ReelBar[];
-  };
+  recentPosts: InstagramPostPreview[];
+}
+
+function formatCompactCount(value: number | null): string | null {
+  if (value === null || Number.isNaN(value)) return null;
+  if (value >= 1000) {
+    return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1).replace(".", ",")}k`;
+  }
+  return String(value);
 }
 
 // Ordered strictly per user specification:
@@ -118,24 +132,41 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Exploração de ganchos virais combinada com cadência de reels e stories para reter os 126 mil novos seguidores.",
       "Expansão de cliques no link (+65%) direcionando tráfego orgânico aquecido para a oferta principal.",
     ],
-    reelsChart: {
-      medianLabel: "mediana 9,9 mil",
-      medianValue: 9956,
-      bars: [
-        { label: "1,2k", value: 1216 },
-        { label: "2,0k", value: 2033 },
-        { label: "11,8k", value: 11800 },
-        { label: "11k", value: 11000 },
-        { label: "3,1k", value: 3130 },
-        { label: "8,9k", value: 8911 },
-        { label: "2,8k", value: 2778 },
-        { label: "15,9k", value: 15900 },
-        { label: "21,8k", value: 21800 },
-        { label: "2,4k", value: 2440 },
-        { label: "14,2k", value: 14200 },
-        { label: "15,4k", value: 15400 },
-      ],
-    },
+    recentPosts: [
+      {
+        shortcode: "Dgz5QrNulN9",
+        url: "https://www.instagram.com/reel/Dgz5QrNulN9/",
+        isVideo: true,
+        isCarousel: false,
+        likes: 96,
+        comments: 22,
+        caption: "Segue @paulinhodosleiloes — conteúdo recente em vídeo no perfil.",
+        imageUrl: "/api/instagram-post-image/paulinhodosleiloes/1",
+        fallbackImageUrl: "/posts/paulinhodosleiloes_1.jpg",
+      },
+      {
+        shortcode: "Dgz1lBmFkpy",
+        url: "https://www.instagram.com/p/Dgz1lBmFkpy/",
+        isVideo: false,
+        isCarousel: true,
+        likes: 77,
+        comments: 2,
+        caption: "Pula pra cá enquanto o muro tá baixo.",
+        imageUrl: "/api/instagram-post-image/paulinhodosleiloes/2",
+        fallbackImageUrl: "/posts/paulinhodosleiloes_2.jpg",
+      },
+      {
+        shortcode: "DgzrAwdOYRb",
+        url: "https://www.instagram.com/p/DgzrAwdOYRb/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 749,
+        comments: 4,
+        caption: "Respira. Deus ainda está escrevendo a sua história.",
+        imageUrl: "/api/instagram-post-image/paulinhodosleiloes/3",
+        fallbackImageUrl: "/posts/paulinhodosleiloes_3.jpg",
+      },
+    ],
   },
   {
     index: "02",
@@ -182,24 +213,41 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Posicionamento de nicho claro e proprietário: primeiro podcast do Ceará SC, de torcedor para torcedor.",
       "Reforço de chamada para seguir diretamente na tela e na legenda dos cortes de maior alcance.",
     ],
-    reelsChart: {
-      medianLabel: "mediana 41,2 mil",
-      medianValue: 41200,
-      bars: [
-        { label: "13,9k", value: 13900 },
-        { label: "24,7k", value: 24700 },
-        { label: "88,5k", value: 88500 },
-        { label: "219k", value: 219000 },
-        { label: "34,5k", value: 34500 },
-        { label: "45,6k", value: 45600 },
-        { label: "39,3k", value: 39300 },
-        { label: "47,9k", value: 47900 },
-        { label: "43,1k", value: 43100 },
-        { label: "15,4k", value: 15400 },
-        { label: "115k", value: 115000 },
-        { label: "33,2k", value: 33200 },
-      ],
-    },
+    recentPosts: [
+      {
+        shortcode: "Dgyc-otRCx7",
+        url: "https://www.instagram.com/p/Dgyc-otRCx7/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 363,
+        comments: 48,
+        caption: "Melk pede R$ 3,5 milhões em ação contra Ceará, revela advogado.",
+        imageUrl: "/api/instagram-post-image/vozaocast_/1",
+        fallbackImageUrl: "/posts/vozaocast__1.jpg",
+      },
+      {
+        shortcode: "Dgx3REdBep-",
+        url: "https://www.instagram.com/p/Dgx3REdBep-/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 1000,
+        comments: 54,
+        caption: "CASO MELK! Em entrevista ao Show de Bola da Sol FM.",
+        imageUrl: "/api/instagram-post-image/vozaocast_/2",
+        fallbackImageUrl: "/posts/vozaocast__2.jpg",
+      },
+      {
+        shortcode: "DgxyvPrh9YR",
+        url: "https://www.instagram.com/p/DgxyvPrh9YR/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 805,
+        comments: 31,
+        caption: "RECONSTRUÇÃO! Visando a nova temporada do Vozão.",
+        imageUrl: "/api/instagram-post-image/vozaocast_/3",
+        fallbackImageUrl: "/posts/vozaocast__3.jpg",
+      },
+    ],
   },
   {
     index: "03",
@@ -246,24 +294,41 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Bio configurada com chamada direta de conversão para filiação pelo link.",
       "Expansão de alcance por meio de replicação dos temas virais e collabs com lideranças regionais.",
     ],
-    reelsChart: {
-      medianLabel: "mediana 2.013",
-      medianValue: 2013,
-      bars: [
-        { label: "2,2k", value: 2200 },
-        { label: "944", value: 944 },
-        { label: "2,4k", value: 2376 },
-        { label: "21,3k", value: 21300 },
-        { label: "43,8k", value: 43800 },
-        { label: "330", value: 330 },
-        { label: "1,8k", value: 1826 },
-        { label: "822", value: 822 },
-        { label: "2,4k", value: 2405 },
-        { label: "6,6k", value: 6614 },
-        { label: "861", value: 861 },
-        { label: "1,3k", value: 1282 },
-      ],
-    },
+    recentPosts: [
+      {
+        shortcode: "Df7i6n3N9R4",
+        url: "https://www.instagram.com/p/Df7i6n3N9R4/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 281,
+        comments: 42,
+        caption: "@jeanallvs agora é NOVO! O NOVO Ceará segue crescendo.",
+        imageUrl: "/api/instagram-post-image/novojovem.ce/1",
+        fallbackImageUrl: "/posts/novojovem.ce_1.jpg",
+      },
+      {
+        shortcode: "DeUISQDFukC",
+        url: "https://www.instagram.com/p/DeUISQDFukC/",
+        isVideo: false,
+        isCarousel: true,
+        likes: 70,
+        comments: 3,
+        caption: "Sabe quem realmente criou os grandes benefícios sociais?",
+        imageUrl: "/api/instagram-post-image/novojovem.ce/2",
+        fallbackImageUrl: "/posts/novojovem.ce_2.jpg",
+      },
+      {
+        shortcode: "DeLWecLuD2d",
+        url: "https://www.instagram.com/reel/DeLWecLuD2d/",
+        isVideo: true,
+        isCarousel: false,
+        likes: 123,
+        comments: 23,
+        caption: "Que ironia, não? — Reel recente no perfil.",
+        imageUrl: "/api/instagram-post-image/novojovem.ce/3",
+        fallbackImageUrl: "/posts/novojovem.ce_3.jpg",
+      },
+    ],
   },
   {
     index: "04",
@@ -310,24 +375,41 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Construção ativa de comunidade e conversas reais na seção de comentários.",
       "Modelagem de variações a partir dos ganchos e formatos validados nos dois reels virais.",
     ],
-    reelsChart: {
-      medianLabel: "mediana 2.332",
-      medianValue: 2332,
-      bars: [
-        { label: "325k", value: 325000 },
-        { label: "153k", value: 153000 },
-        { label: "548", value: 548 },
-        { label: "1,1k", value: 1063 },
-        { label: "2,9k", value: 2912 },
-        { label: "861", value: 861 },
-        { label: "3,7k", value: 3685 },
-        { label: "3,2k", value: 3204 },
-        { label: "1,2k", value: 1226 },
-        { label: "4,2k", value: 4245 },
-        { label: "1,8k", value: 1751 },
-        { label: "1,1k", value: 1133 },
-      ],
-    },
+    recentPosts: [
+      {
+        shortcode: "DgXQnzfv0PS",
+        url: "https://www.instagram.com/p/DgXQnzfv0PS/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 5,
+        comments: 1,
+        caption: "Publicação recente no feed de @marcaodaema.",
+        imageUrl: "/api/instagram-post-image/marcaodaema/1",
+        fallbackImageUrl: "/posts/marcaodaema_1.jpg",
+      },
+      {
+        shortcode: "DgTJhdLumtV",
+        url: "https://www.instagram.com/reel/DgTJhdLumtV/",
+        isVideo: true,
+        isCarousel: false,
+        likes: 10,
+        comments: 0,
+        caption: "Reel recente publicado em @marcaodaema.",
+        imageUrl: "/api/instagram-post-image/marcaodaema/2",
+        fallbackImageUrl: "/posts/marcaodaema_2.jpg",
+      },
+      {
+        shortcode: "DgOB7uDpT9Q",
+        url: "https://www.instagram.com/p/DgOB7uDpT9Q/",
+        isVideo: false,
+        isCarousel: true,
+        likes: 27,
+        comments: 1,
+        caption: "Carrossel editorial recente em @marcaodaema.",
+        imageUrl: "/api/instagram-post-image/marcaodaema/3",
+        fallbackImageUrl: "/posts/marcaodaema_3.jpg",
+      },
+    ],
   },
   {
     index: "05",
@@ -373,6 +455,41 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Destaques estruturados como catálogo por modelo (Bros, Fazer, PCX, NMAX, XRE300) e provas sociais de clientes.",
       "Bio objetiva evidenciando especialidade em scooters, 20 anos de mercado e link direto para o WhatsApp.",
       "Ações de mídia local e reels curtos de antes/depois por modelo para gerar conversas de venda.",
+    ],
+    recentPosts: [
+      {
+        shortcode: "DgxKRRvt46_",
+        url: "https://www.instagram.com/reel/DgxKRRvt46_/",
+        isVideo: true,
+        isCarousel: false,
+        likes: 9,
+        comments: 1,
+        caption: "Reel recente de oficina e revisão em @franklin.motos.",
+        imageUrl: "/api/instagram-post-image/franklin.motos/1",
+        fallbackImageUrl: "/posts/franklin.motos_1.jpg",
+      },
+      {
+        shortcode: "DgvawqCAuK1",
+        url: "https://www.instagram.com/reel/DgvawqCAuK1/",
+        isVideo: true,
+        isCarousel: false,
+        likes: 5,
+        comments: 0,
+        caption: "Ela chegou assim: desmontada até o chassi. Limpeza completa.",
+        imageUrl: "/api/instagram-post-image/franklin.motos/2",
+        fallbackImageUrl: "/posts/franklin.motos_2.jpg",
+      },
+      {
+        shortcode: "DgqPc1HAd2i",
+        url: "https://www.instagram.com/reel/DgqPc1HAd2i/",
+        isVideo: true,
+        isCarousel: false,
+        likes: 4,
+        comments: 0,
+        caption: "Antes e depois: Honda Bros 160 restaurada na loja.",
+        imageUrl: "/api/instagram-post-image/franklin.motos/3",
+        fallbackImageUrl: "/posts/franklin.motos_3.jpg",
+      },
     ],
   },
   {
@@ -420,23 +537,41 @@ const SUCCESS_CASES: SuccessCase[] = [
       "Distribuição multiplataforma conectando Instagram e TikTok (+40 milhões de visualizações/mês).",
       "Transformação de formatos campeões (como o corte de 159 mil views) em séries recorrentes com chamada para seguir.",
     ],
-    reelsChart: {
-      medianLabel: "mediana 43,3 mil",
-      medianValue: 43300,
-      bars: [
-        { label: "51,9k", value: 51900 },
-        { label: "31,7k", value: 31700 },
-        { label: "76,5k", value: 76500 },
-        { label: "42,2k", value: 42200 },
-        { label: "42,2k", value: 42200 },
-        { label: "56,5k", value: 56500 },
-        { label: "43,3k", value: 43300 },
-        { label: "12,2k", value: 12200 },
-        { label: "7,5k", value: 7542 },
-        { label: "159k", value: 159000 },
-        { label: "55k", value: 55000 },
-      ],
-    },
+    recentPosts: [
+      {
+        shortcode: "Dg0GyZDyyKN",
+        url: "https://www.instagram.com/p/Dg0GyZDyyKN/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 60,
+        comments: 1,
+        caption: "PRÉ-TEMPORADA ALVINEGRA! Cobertura diária no @futcearense.",
+        imageUrl: "/api/instagram-post-image/futcearense/1",
+        fallbackImageUrl: "/posts/futcearense_1.jpg",
+      },
+      {
+        shortcode: "Dgz_hJNNij5",
+        url: "https://www.instagram.com/p/Dgz_hJNNij5/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 79,
+        comments: 2,
+        caption: "ATACANTE NA BARRA! Ferroviário Atlético Clube anuncia reforço.",
+        imageUrl: "/api/instagram-post-image/futcearense/2",
+        fallbackImageUrl: "/posts/futcearense_2.jpg",
+      },
+      {
+        shortcode: "DgzzmMwNaDg",
+        url: "https://www.instagram.com/p/DgzzmMwNaDg/",
+        isVideo: false,
+        isCarousel: false,
+        likes: 680,
+        comments: 12,
+        caption: "MAIS UMA SAÍDA! Fortaleza anunciou novidade no elenco.",
+        imageUrl: "/api/instagram-post-image/futcearense/3",
+        fallbackImageUrl: "/posts/futcearense_3.jpg",
+      },
+    ],
   },
 ];
 
@@ -446,6 +581,12 @@ export const SuccessCases: React.FC = () => {
   const [filter, setFilter] = useState<"all" | "coord" | "infoprodutos" | "midia">("all");
   const [copiedIndex, setCopiedIndex] = useState<string | null>(null);
   const [imageStage, setImageStage] = useState<Record<string, "live" | "local" | "failed">>({});
+  const [postImageStage, setPostImageStage] = useState<
+    Record<string, "live" | "local" | "failed">
+  >({});
+  const [livePostsByUser, setLivePostsByUser] = useState<
+    Record<string, InstagramPostPreview[]>
+  >({});
   const [selectedCase, setSelectedCase] = useState<SuccessCase | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>("metricas");
   const [modalTilt, setModalTilt] = useState<{ rx: number; ry: number; gx: number; gy: number }>({
@@ -470,6 +611,31 @@ export const SuccessCases: React.FC = () => {
     setSelectedCase(null);
     setModalTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   }, []);
+
+  // Fetch freshest latest 3 posts from Instagram when opening case details
+  useEffect(() => {
+    if (!selectedCase) return;
+    const username = selectedCase.username;
+    if (livePostsByUser[username]) return;
+
+    let cancelled = false;
+    fetch(`/api/instagram-posts/${encodeURIComponent(username)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.posts?.length) return;
+        setLivePostsByUser((prev) => ({
+          ...prev,
+          [username]: data.posts.slice(0, 3),
+        }));
+      })
+      .catch(() => {
+        // Keep bundled recentPosts fallback seamlessly
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCase, livePostsByUser]);
 
   // Lock background scroll and allow Escape key to close the detail modal
   useEffect(() => {
@@ -504,6 +670,16 @@ export const SuccessCases: React.FC = () => {
         return { ...prev, [index]: "local" };
       }
       return { ...prev, [index]: "failed" };
+    });
+  };
+
+  const handlePostImageError = (key: string) => {
+    setPostImageStage((prev) => {
+      const current = prev[key] ?? "live";
+      if (current === "live") {
+        return { ...prev, [key]: "local" };
+      }
+      return { ...prev, [key]: "failed" };
     });
   };
 
@@ -542,6 +718,10 @@ export const SuccessCases: React.FC = () => {
   const handleModalPointerLeave = () => {
     setModalTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   };
+
+  const activePosts = selectedCase
+    ? livePostsByUser[selectedCase.username] ?? selectedCase.recentPosts
+    : [];
 
   return (
     <div className="w-full max-w-6xl mx-auto">
@@ -763,7 +943,7 @@ export const SuccessCases: React.FC = () => {
       </div>
 
       {/* ============================================================
-          INTERACTIVE 3D DETAIL MODAL + BLURRED BACKGROUND (PDF DATA)
+          INTERACTIVE 3D DETAIL MODAL + BLURRED BACKGROUND
          ============================================================ */}
       <AnimatePresence>
         {selectedCase && (
@@ -906,7 +1086,7 @@ export const SuccessCases: React.FC = () => {
                     {selectedCase.detailHeadline}
                   </p>
 
-                  {/* Interactive Detail Navigation Tabs (More organized exploration inside Case em Detalhes) */}
+                  {/* Interactive Detail Navigation Tabs */}
                   <div className="mt-6 flex flex-wrap items-center gap-1.5 p-1 bg-black rounded-xl border border-white/15">
                     <button
                       type="button"
@@ -918,7 +1098,7 @@ export const SuccessCases: React.FC = () => {
                       }`}
                     >
                       <BarChart3 className="w-3.5 h-3.5" />
-                      <span>Métricas Ampliadas</span>
+                      <span>Métricas & Prévia</span>
                     </button>
                     <button
                       type="button"
@@ -946,7 +1126,7 @@ export const SuccessCases: React.FC = () => {
                     </button>
                   </div>
 
-                  {/* TAB 1: MÉTRICAS AMPLIADAS + REELS DISTRIBUTION CHART */}
+                  {/* TAB 1: MÉTRICAS AMPLIADAS + PRÉVIA DAS ÚLTIMAS 3 POSTAGENS DO INSTAGRAM */}
                   {activeTab === "metricas" && (
                     <div className="mt-5 space-y-5">
                       <div
@@ -974,66 +1154,107 @@ export const SuccessCases: React.FC = () => {
                         ))}
                       </div>
 
-                      {/* Monochrome Bar Chart of the 12 Most Recent Reels (from PDF) */}
-                      {selectedCase.reelsChart && (
-                        <div className="p-4 sm:p-5 rounded-2xl bg-black border border-white/15">
-                          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 font-bold">
-                              VISUALIZAÇÕES DOS REELS RECENTES
-                            </span>
-                            <span className="font-mono text-[11px] font-bold text-white">
-                              {selectedCase.reelsChart.medianLabel}
+                      {/* PRÉVIA DAS ÚLTIMAS 3 POSTAGENS DO PERFIL NO INSTAGRAM */}
+                      <div className="p-4 sm:p-5 rounded-2xl bg-black border border-white/15">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                          <div className="flex items-center gap-2">
+                            <Instagram className="w-3.5 h-3.5 text-white" />
+                            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-300 font-bold">
+                              PRÉVIA DAS ÚLTIMAS 3 POSTAGENS
                             </span>
                           </div>
-
-                          {(() => {
-                            const maxVal = Math.max(
-                              ...selectedCase.reelsChart.bars.map((b) => b.value),
-                              1
-                            );
-                            const medianPct = Math.min(
-                              95,
-                              Math.max(8, (selectedCase.reelsChart.medianValue / maxVal) * 100)
-                            );
-                            return (
-                              <div className="relative pt-2">
-                                {/* Median dashed reference line */}
-                                <div
-                                  aria-hidden="true"
-                                  className="absolute left-0 right-0 border-t border-dashed border-white/35 pointer-events-none z-10"
-                                  style={{ bottom: `calc(${medianPct * 0.72}% + 22px)` }}
-                                />
-                                <div className="grid grid-cols-12 gap-1.5 items-end h-28">
-                                  {selectedCase.reelsChart.bars.map((bar, bIdx) => {
-                                    const heightPct = Math.max(8, (bar.value / maxVal) * 100);
-                                    const isAboveMedian =
-                                      bar.value >= selectedCase.reelsChart!.medianValue;
-                                    return (
-                                      <div
-                                        key={bIdx}
-                                        className="flex flex-col items-center justify-end h-full min-w-0"
-                                        title={`${bar.label} visualizações`}
-                                      >
-                                        <div className="w-full flex-1 flex items-end">
-                                          <div
-                                            className={`w-full rounded-t-md transition-all ${
-                                              isAboveMedian ? "bg-white" : "bg-neutral-700"
-                                            }`}
-                                            style={{ height: `${heightPct}%` }}
-                                          />
-                                        </div>
-                                        <span className="mt-1.5 font-mono text-[8px] sm:text-[9px] text-neutral-400 truncate max-w-full">
-                                          {bar.label}
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            );
-                          })()}
+                          <a
+                            href={selectedCase.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-neutral-400 hover:text-white transition-colors"
+                          >
+                            <span>{selectedCase.handle}</span>
+                            <ArrowUpRight className="w-3 h-3" />
+                          </a>
                         </div>
-                      )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {activePosts.slice(0, 3).map((post, idx) => {
+                            const imgKey = `${selectedCase.username}:${post.shortcode}:${idx}`;
+                            const stage = postImageStage[imgKey] ?? "live";
+                            const likesLabel = formatCompactCount(post.likes);
+                            const commentsLabel = formatCompactCount(post.comments);
+
+                            return (
+                              <a
+                                key={post.shortcode || idx}
+                                href={post.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Abrir postagem ${idx + 1} de ${selectedCase.name} no Instagram`}
+                                className="group/post rounded-xl overflow-hidden bg-neutral-950 border border-white/15 hover:border-white transition-all flex flex-col"
+                              >
+                                {/* Post Thumbnail */}
+                                <div className="relative aspect-square w-full bg-neutral-900 overflow-hidden">
+                                  {stage !== "failed" ? (
+                                    <img
+                                      src={stage === "live" ? post.imageUrl : post.fallbackImageUrl}
+                                      alt={post.caption || `Postagem ${idx + 1} de ${selectedCase.name}`}
+                                      onError={() => handlePostImageError(imgKey)}
+                                      className="w-full h-full object-cover transition-transform duration-500 group-hover/post:scale-105"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-neutral-500">
+                                      <Instagram className="w-6 h-6" />
+                                      <span className="font-mono text-[10px]">Ver no Instagram</span>
+                                    </div>
+                                  )}
+
+                                  {/* Media Type Indicator (Reel / Carrossel) */}
+                                  {(post.isVideo || post.isCarousel) && (
+                                    <div className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/75 border border-white/25 text-white">
+                                      {post.isVideo ? (
+                                        <Play className="w-3 h-3 fill-white" />
+                                      ) : (
+                                        <Layers className="w-3 h-3" />
+                                      )}
+                                    </div>
+                                  )}
+
+                                  {/* Subtle bottom hover overlay with direct link hint */}
+                                  <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between text-[10px] font-mono text-white">
+                                    <div className="flex items-center gap-2.5">
+                                      {likesLabel && (
+                                        <span className="inline-flex items-center gap-1 font-bold">
+                                          <Heart className="w-3 h-3" />
+                                          {likesLabel}
+                                        </span>
+                                      )}
+                                      {commentsLabel && (
+                                        <span className="inline-flex items-center gap-1 text-neutral-300">
+                                          <MessageCircle className="w-3 h-3" />
+                                          {commentsLabel}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <ArrowUpRight className="w-3.5 h-3.5 opacity-75 group-hover/post:opacity-100 group-hover/post:translate-x-0.5 group-hover/post:-translate-y-0.5 transition-all" />
+                                  </div>
+                                </div>
+
+                                {/* Caption Excerpt */}
+                                <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+                                  <p className="text-[11px] text-neutral-300 leading-snug line-clamp-2">
+                                    {post.caption || `Publicação recente em ${selectedCase.handle}`}
+                                  </p>
+                                  <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500 group-hover/post:text-white transition-colors">
+                                    {post.isVideo
+                                      ? "Abrir Reel ↗"
+                                      : post.isCarousel
+                                      ? "Abrir Carrossel ↗"
+                                      : "Abrir Post ↗"}
+                                  </span>
+                                </div>
+                              </a>
+                            );
+                          })}
+                        </div>
+                      </div>
 
                       <p className="font-mono text-[10px] text-neutral-500">
                         {selectedCase.detailSourceNote}
