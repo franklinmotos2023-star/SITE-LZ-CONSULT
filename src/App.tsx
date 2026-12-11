@@ -258,13 +258,13 @@ export default function App() {
               <div className="flex items-center justify-center gap-2 text-xs font-mono uppercase tracking-widest text-neutral-500 font-bold">
                 <span>01</span>
                 <span aria-hidden="true">·</span>
-                <span>ACERVO AUDIOVISUAL</span>
+                <span>VÍDEOS & DESIGN GRÁFICO</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-display font-black tracking-tight text-black uppercase">
                 Portfólio de Produções
               </h2>
               <p className="text-sm text-neutral-600 leading-relaxed">
-                Seleção de edições, cortes virais, campanhas e produções audiovisuais organizadas por categoria. Clique em qualquer capa para assistir.
+                Seleção de edições audiovisuais, artes gráficas, thumbnails e peças de social media organizadas por categoria. Clique em qualquer peça para visualizar em destaque.
               </p>
             </div>
 

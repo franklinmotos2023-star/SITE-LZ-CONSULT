@@ -373,7 +373,9 @@ async function startServer() {
       return;
     }
 
-    const localThumb = readLocalFallbackFile("drive-thumbs", `${fileId}.jpg`);
+    const localThumb =
+      readLocalFallbackFile("drive-thumbs", `${fileId}.jpg`) ??
+      readLocalFallbackFile("drive-images", `${fileId}.jpg`);
     if (localThumb) {
       res.setHeader("Content-Type", "image/jpeg");
       res.setHeader("Cache-Control", "public, max-age=86400");

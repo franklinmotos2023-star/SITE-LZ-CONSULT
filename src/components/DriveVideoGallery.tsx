@@ -22,17 +22,8 @@ export interface DriveVideoItem {
 }
 
 // Complete catalog of 25 real productions sourced directly from the LZ Consult Google Drive portfolio
-// Ordered so the initial 9 items showcase a balanced mix across Destaques, Esporte, and Política
 const PORTFOLIO_VIDEOS: DriveVideoItem[] = [
-  // --- Initial 9 Featured Showcase (3 Destaques + 3 Esporte + 3 Política) ---
-  {
-    id: "drive-agenda-aberta",
-    fileId: "1uXUF_c0bqmnnuZiw9NkR6ZtkeOvNDHwR",
-    title: "Agenda Aberta — Chamada Institucional",
-    category: "Destaques",
-    series: "Institucional",
-    orientation: "vertical",
-  },
+  // --- Initial 9 Featured Showcase (Exact Curated Sequence) ---
   {
     id: "drive-trailer-pele",
     fileId: "1HS50EE13kgPdDtShQTfLIMM2nZ993ddR",
@@ -42,11 +33,11 @@ const PORTFOLIO_VIDEOS: DriveVideoItem[] = [
     orientation: "horizontal",
   },
   {
-    id: "drive-juventude-novo-1",
-    fileId: "1jykqmHZE7395d2Al8NH8KJR6vVedWNEg",
-    title: "Juventude Novo — Campanha 01",
-    category: "Política",
-    series: "Novo Jovem CE",
+    id: "drive-vc-1969",
+    fileId: "1IAG1oHg0fbfRrFODUeYPXs3ZOUbX2RGp",
+    title: "VC 1969 — Corte Especial",
+    category: "Esporte",
+    series: "Vozão Cast",
     orientation: "vertical",
   },
   {
@@ -58,11 +49,61 @@ const PORTFOLIO_VIDEOS: DriveVideoItem[] = [
     orientation: "vertical",
   },
   {
-    id: "drive-vc-1969",
-    fileId: "1IAG1oHg0fbfRrFODUeYPXs3ZOUbX2RGp",
-    title: "VC 1969 — Corte Especial",
-    category: "Esporte",
-    series: "Vozão Cast",
+    id: "drive-agenda-aberta",
+    fileId: "1uXUF_c0bqmnnuZiw9NkR6ZtkeOvNDHwR",
+    title: "Agenda Aberta — Chamada Institucional",
+    category: "Destaques",
+    series: "Institucional",
+    orientation: "vertical",
+  },
+  {
+    id: "drive-filiacao-levy",
+    fileId: "1HJ4P-vqmHvekHGdIYw9n_x16aYkZ9iRh",
+    title: "Vídeo Filiação — Levy",
+    category: "Política",
+    series: "Campanha",
+    orientation: "horizontal",
+  },
+  {
+    id: "drive-dibrecho",
+    fileId: "1t9FymJ3yj2zEBLFveyZOUUhgPbiaOUwh",
+    title: "Dibrecho — Edição Dinâmica",
+    category: "Destaques",
+    series: "Social Media",
+    orientation: "vertical",
+  },
+  {
+    id: "drive-temer-editorial",
+    fileId: "1nMvI40vYfO_bCkuWfkZeqjhMB5dY9xU_",
+    title: "Temer — Corte Editorial",
+    category: "Destaques",
+    series: "Edição de Vídeo",
+    orientation: "horizontal",
+  },
+  {
+    id: "drive-elmano-ny",
+    fileId: "1A_sHv681Dbf1nJgwQNx7ktQDezP1UF__",
+    title: "New York — Elmano",
+    category: "Política",
+    series: "Análise Política",
+    orientation: "vertical",
+  },
+  {
+    id: "drive-camila-inseguranca",
+    fileId: "1owF1skDrP7c2z3-j2LvohMMDJO5jHKWO",
+    title: "Camila Bessa — Insegurança",
+    category: "Política",
+    series: "Segurança Pública",
+    orientation: "vertical",
+  },
+
+  // --- Extended Full Catalog (remaining 16 productions in original order) ---
+  {
+    id: "drive-juventude-novo-1",
+    fileId: "1jykqmHZE7395d2Al8NH8KJR6vVedWNEg",
+    title: "Juventude Novo — Campanha 01",
+    category: "Política",
+    series: "Novo Jovem CE",
     orientation: "vertical",
   },
   {
@@ -74,37 +115,11 @@ const PORTFOLIO_VIDEOS: DriveVideoItem[] = [
     orientation: "vertical",
   },
   {
-    id: "drive-dibrecho",
-    fileId: "1t9FymJ3yj2zEBLFveyZOUUhgPbiaOUwh",
-    title: "Dibrecho — Edição Dinâmica",
-    category: "Destaques",
-    series: "Social Media",
-    orientation: "vertical",
-  },
-  {
     id: "drive-pre-live-2025",
     fileId: "1DE9PyGzddxCraTTVU-vnzafb0pHPL_7I",
     title: "Pré-Live 2025 — Vinheta de Abertura",
     category: "Esporte",
     series: "Transmissão",
-    orientation: "horizontal",
-  },
-  {
-    id: "drive-filiacao-levy",
-    fileId: "1HJ4P-vqmHvekHGdIYw9n_x16aYkZ9iRh",
-    title: "Vídeo Filiação — Levy",
-    category: "Política",
-    series: "Campanha",
-    orientation: "horizontal",
-  },
-
-  // --- Extended Full Catalog (remaining 16 productions) ---
-  {
-    id: "drive-temer-editorial",
-    fileId: "1nMvI40vYfO_bCkuWfkZeqjhMB5dY9xU_",
-    title: "Temer — Corte Editorial",
-    category: "Destaques",
-    series: "Edição de Vídeo",
     orientation: "horizontal",
   },
   {
@@ -114,14 +129,6 @@ const PORTFOLIO_VIDEOS: DriveVideoItem[] = [
     category: "Esporte",
     series: "Transmissão",
     orientation: "horizontal",
-  },
-  {
-    id: "drive-elmano-ny",
-    fileId: "1A_sHv681Dbf1nJgwQNx7ktQDezP1UF__",
-    title: "New York — Elmano",
-    category: "Política",
-    series: "Análise Política",
-    orientation: "vertical",
   },
   {
     id: "drive-camila-bessa-1",
@@ -137,14 +144,6 @@ const PORTFOLIO_VIDEOS: DriveVideoItem[] = [
     title: "Camila Bessa — Impostos",
     category: "Política",
     series: "Pauta Econômica",
-    orientation: "vertical",
-  },
-  {
-    id: "drive-camila-inseguranca",
-    fileId: "1owF1skDrP7c2z3-j2LvohMMDJO5jHKWO",
-    title: "Camila Bessa — Insegurança",
-    category: "Política",
-    series: "Segurança Pública",
     orientation: "vertical",
   },
   {
