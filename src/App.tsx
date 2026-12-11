@@ -43,6 +43,7 @@ export default function App() {
   // Track active section smoothly during continuous vertical scroll
   useEffect(() => {
     const handleScroll = () => {
+      if (document.body.style.position === "fixed") return;
       const scrollY = window.scrollY;
       const vh = window.innerHeight;
 

@@ -238,7 +238,7 @@ export const DriveVideoGallery: React.FC = () => {
   const [showAll, setShowAll] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [iframeLoaded, setIframeLoaded] = useState<boolean>(false);
-  const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
+  const [thumbStage, setThumbStage] = useState<Record<string, "local" | "proxy" | "failed">>({});
 
   const filteredVideos = PORTFOLIO_VIDEOS.filter((v) => {
     if (activeFilter === "Todos") return true;
@@ -282,11 +282,27 @@ export const DriveVideoGallery: React.FC = () => {
     });
   }, [filteredVideos.length]);
 
-  // Lock background scroll & enable keyboard navigation (ESC / Left / Right) in modal
+  // Lock background scroll (including iOS Safari touch-scroll) & enable keyboard navigation in modal
   useEffect(() => {
     if (activeIndex === null) return;
-    const prevOverflow = document.body.style.overflow;
+    const scrollY = window.scrollY;
+    const prevBodyStyle = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+    };
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -299,10 +315,27 @@ export const DriveVideoGallery: React.FC = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyStyle.overflow;
+      document.body.style.position = prevBodyStyle.position;
+      document.body.style.top = prevBodyStyle.top;
+      document.body.style.left = prevBodyStyle.left;
+      document.body.style.right = prevBodyStyle.right;
+      document.body.style.width = prevBodyStyle.width;
+      window.scrollTo(0, scrollY);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [activeIndex, closeVideoModal, goPrev, goNext]);
+
+  const handleThumbError = (fileId: string) => {
+    setThumbStage((prev) => {
+      const current = prev[fileId] ?? "local";
+      if (current === "local") {
+        return { ...prev, [fileId]: "proxy" };
+      }
+      return { ...prev, [fileId]: "failed" };
+    });
+  };
 
   const filterTabs: Array<{ key: FilterTab; label: string; count: number }> = [
     { key: "Todos", label: "Todos", count: PORTFOLIO_VIDEOS.length },
@@ -363,7 +396,7 @@ export const DriveVideoGallery: React.FC = () => {
       {/* Responsive 3-Column Editorial Media Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {visibleVideos.map((video, idx) => {
-          const thumbFailed = Boolean(failedThumbs[video.fileId]);
+          const stage = thumbStage[video.fileId] ?? "local";
           const displayIndex = String(idx + 1).padStart(2, "0");
           const isVertical = video.orientation === "vertical";
 
@@ -388,15 +421,18 @@ export const DriveVideoGallery: React.FC = () => {
             >
               {/* Crisp 4:3 Editorial Cover Frame with Face-Safe Framing */}
               <div className="relative aspect-[4/3] w-full bg-neutral-950 overflow-hidden">
-                {!thumbFailed ? (
+                {stage !== "failed" ? (
                   <img
-                    src={`/api/drive-thumbnail/${encodeURIComponent(video.fileId)}`}
+                    src={
+                      stage === "local"
+                        ? `/drive-thumbs/${encodeURIComponent(video.fileId)}.jpg`
+                        : `/api/drive-thumbnail/${encodeURIComponent(video.fileId)}`
+                    }
                     alt={video.title}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    onError={() =>
-                      setFailedThumbs((prev) => ({ ...prev, [video.fileId]: true }))
-                    }
+                    onError={() => handleThumbError(video.fileId)}
                     className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
                       isVertical ? "object-[50%_22%]" : "object-center"
                     }`}
@@ -481,7 +517,7 @@ export const DriveVideoGallery: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={closeVideoModal}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md overscroll-none touch-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="portfolio-video-modal-title"
@@ -493,9 +529,9 @@ export const DriveVideoGallery: React.FC = () => {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className={`relative w-full ${
+              className={`relative w-full touch-auto ${
                 activeVideo.orientation === "vertical" ? "max-w-xl" : "max-w-4xl"
-              } rounded-3xl bg-neutral-950 border-2 border-white text-white shadow-[0_32px_90px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col max-h-[92vh]`}
+              } rounded-3xl bg-neutral-950 border-2 border-white text-white shadow-[0_32px_90px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col max-h-[92dvh]`}
             >
               {/* Modal Header */}
               <div className="px-5 sm:px-6 py-4 border-b border-white/15 flex items-center justify-between gap-4">

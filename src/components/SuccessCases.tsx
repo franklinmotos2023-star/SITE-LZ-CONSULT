@@ -822,11 +822,27 @@ export const SuccessCases: React.FC = () => {
     setModalTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
   }, []);
 
-  // Lock background scroll and allow Escape key to close the detail modal
+  // Lock background scroll cleanly (including iOS Safari & mobile touch drag) and support Escape key
   useEffect(() => {
     if (!selectedCase) return;
-    const prevOverflow = document.body.style.overflow;
+    const scrollY = window.scrollY;
+    const prevBodyStyle = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      right: document.body.style.right,
+      width: document.body.style.width,
+    };
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -835,7 +851,14 @@ export const SuccessCases: React.FC = () => {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyStyle.overflow;
+      document.body.style.position = prevBodyStyle.position;
+      document.body.style.top = prevBodyStyle.top;
+      document.body.style.left = prevBodyStyle.left;
+      document.body.style.right = prevBodyStyle.right;
+      document.body.style.width = prevBodyStyle.width;
+      window.scrollTo(0, scrollY);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [selectedCase, closeModal]);
@@ -889,12 +912,14 @@ export const SuccessCases: React.FC = () => {
   };
 
   const handleModalPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Only apply 3D tilt on mouse hover — never interfere with touch scrolling on mobile
+    if (e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
     setModalTilt({
-      rx: (0.5 - py) * 8,
-      ry: (px - 0.5) * 10,
+      rx: (0.5 - py) * 6,
+      ry: (px - 0.5) * 8,
       gx: px * 100,
       gy: py * 100,
     });
@@ -1148,14 +1173,14 @@ export const SuccessCases: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={closeModal}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overscroll-none touch-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="case-detail-modal-title"
           >
             {/* 3D Perspective Stage */}
             <div
-              className="w-full max-w-3xl"
+              className="w-full max-w-3xl max-h-[90dvh] flex flex-col touch-auto"
               style={{ perspective: "1600px" }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -1163,10 +1188,8 @@ export const SuccessCases: React.FC = () => {
                 key={selectedCase.index}
                 initial={{
                   opacity: 0,
-                  scale: 0.82,
-                  rotateX: 16,
-                  rotateY: -18,
-                  y: 36,
+                  scale: 0.9,
+                  y: 28,
                 }}
                 animate={{
                   opacity: 1,
@@ -1177,21 +1200,18 @@ export const SuccessCases: React.FC = () => {
                 }}
                 exit={{
                   opacity: 0,
-                  scale: 0.86,
-                  rotateX: -10,
-                  rotateY: 14,
-                  y: 24,
+                  scale: 0.92,
+                  y: 20,
                 }}
                 transition={{
                   type: "spring",
-                  stiffness: 250,
-                  damping: 24,
+                  stiffness: 260,
+                  damping: 26,
                   mass: 0.85,
                 }}
                 onPointerMove={handleModalPointerMove}
                 onPointerLeave={handleModalPointerLeave}
-                style={{ transformStyle: "preserve-3d" }}
-                className="relative w-full rounded-3xl bg-neutral-950 border-2 border-white text-white shadow-[0_32px_90px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.18)] overflow-hidden max-h-[90vh] flex flex-col"
+                className="relative w-full rounded-3xl bg-neutral-950 border-2 border-white text-white shadow-[0_32px_90px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.18)] overflow-hidden max-h-[90dvh] flex flex-col"
               >
                 {/* Dynamic Monochrome Specular Glare Tracking Cursor */}
                 <div
@@ -1202,36 +1222,40 @@ export const SuccessCases: React.FC = () => {
                   }}
                 />
 
-                <div className="relative p-6 sm:p-8 overflow-y-auto">
-                  {/* Top Bar: Index + Category + Close Button */}
-                  <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/15">
-                    <div className="flex items-center gap-2.5 text-xs font-mono font-bold uppercase tracking-widest text-neutral-300">
-                      <span className="text-white">{selectedCase.index}</span>
-                      <span aria-hidden="true" className="text-neutral-600">
-                        ·
-                      </span>
-                      <span>{selectedCase.category}</span>
-                      <span aria-hidden="true" className="hidden sm:inline text-neutral-600">
-                        ·
-                      </span>
-                      <span className="hidden sm:inline text-neutral-400">
-                        {selectedCase.postsDisplay}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      aria-label="Fechar detalhes do case"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 text-xs font-bold transition-all cursor-pointer shrink-0"
-                    >
-                      <span>Fechar</span>
-                      <X className="w-4 h-4" />
-                    </button>
+                {/* Fixed Top Bar: Always reachable on mobile while scrolling */}
+                <div className="relative z-10 shrink-0 px-5 sm:px-8 py-4 sm:py-5 border-b border-white/15 bg-neutral-950/95 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2.5 text-xs font-mono font-bold uppercase tracking-widest text-neutral-300 min-w-0">
+                    <span className="text-white shrink-0">{selectedCase.index}</span>
+                    <span aria-hidden="true" className="text-neutral-600">
+                      ·
+                    </span>
+                    <span className="truncate">{selectedCase.category}</span>
+                    <span aria-hidden="true" className="hidden sm:inline text-neutral-600">
+                      ·
+                    </span>
+                    <span className="hidden sm:inline text-neutral-400 shrink-0">
+                      {selectedCase.postsDisplay}
+                    </span>
                   </div>
 
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    aria-label="Fechar detalhes do case"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 text-xs font-bold transition-all cursor-pointer shrink-0"
+                  >
+                    <span>Fechar</span>
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Isolated Touch-Scrollable Modal Body */}
+                <div
+                  className="relative flex-1 min-h-0 px-5 sm:px-8 py-5 sm:py-7 overflow-y-auto overscroll-contain touch-pan-y"
+                  style={{ WebkitOverflowScrolling: "touch" }}
+                >
                   {/* Identity Header + Main Follower & Growth Summary */}
-                  <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                     <div className="flex items-center gap-4 min-w-0">
                       {renderAvatar(selectedCase, "w-16 h-16 sm:w-[72px] sm:h-[72px]", "w-7 h-7")}
                       <div className="min-w-0">

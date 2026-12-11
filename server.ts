@@ -373,6 +373,14 @@ async function startServer() {
       return;
     }
 
+    const localThumb = readLocalFallbackFile("drive-thumbs", `${fileId}.jpg`);
+    if (localThumb) {
+      res.setHeader("Content-Type", "image/jpeg");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.send(localThumb);
+      return;
+    }
+
     const now = Date.now();
     const cached = driveThumbCache.get(fileId);
     if (cached && cached.expiresAt > now) {
