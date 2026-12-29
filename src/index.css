@@ -43,8 +43,66 @@ body {
   }
 }
 
+/* Vintage CRT Scanlines & Channel-Switch Effects */
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+
+.crt-vignette {
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.72), inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes crt-roll-bar {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(450%);
+  }
+}
+
+@keyframes crt-tune-flash {
+  0% {
+    opacity: 0.9;
+    transform: scaleY(0.08) scaleX(1.06);
+    filter: brightness(2.4);
+  }
+  28% {
+    opacity: 1;
+    transform: scaleY(1.03) scaleX(1.01);
+    filter: brightness(1.55);
+  }
+  58% {
+    opacity: 0.92;
+    transform: scaleY(0.99) scaleX(1);
+    filter: brightness(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+.crt-roll-bar {
+  animation: crt-roll-bar 0.75s linear infinite;
+}
+
+.crt-tune-in {
+  animation: crt-tune-flash 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lz-3d-object {
+  .lz-3d-object,
+  .crt-roll-bar,
+  .crt-tune-in {
     animation: none;
   }
 }
+

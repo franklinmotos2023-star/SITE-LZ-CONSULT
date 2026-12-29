@@ -1,13 +1,18 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   Film,
-  Loader2,
   Play,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import {
+  RetroTvStaticOverlay,
+  playTvStaticSound,
+} from "./RetroTvStaticOverlay";
 
 export type VideoOrientation = "horizontal" | "vertical";
 export type VideoCategory = "Destaques" | "Esporte" | "Política";
@@ -239,6 +244,116 @@ export const DriveVideoGallery: React.FC = () => {
   const [iframeLoaded, setIframeLoaded] = useState<boolean>(false);
   const [thumbStage, setThumbStage] = useState<Record<string, "local" | "proxy" | "failed">>({});
 
+  // Vintage CRT TV static & channel-switch states
+  const [tvStaticActive, setTvStaticActive] = useState<boolean>(false);
+  const [tvStaticChannel, setTvStaticChannel] = useState<number>(1);
+  const [tvStaticLabel, setTvStaticLabel] = useState<string>("SINTONIZANDO...");
+  const [showCornerOsd, setShowCornerOsd] = useState<boolean>(false);
+  const [dialRotation, setDialRotation] = useState<number>(0);
+  const [tvMuted, setTvMuted] = useState<boolean>(false);
+
+  const switchTimerRef = useRef<number | null>(null);
+  const minStaticTimerRef = useRef<number | null>(null);
+  const maxStaticTimerRef = useRef<number | null>(null);
+  const osdTimerRef = useRef<number | null>(null);
+  const minStaticPassedRef = useRef<boolean>(false);
+  const iframeReadyRef = useRef<boolean>(false);
+
+  // Track exact inner CRT screen width so vertical Drive /preview iframes render in a clean 405x720 logical frame
+  const screenViewportRef = useRef<HTMLDivElement | null>(null);
+  const [screenWidth, setScreenWidth] = useState<number>(0);
+
+  useLayoutEffect(() => {
+    const el = screenViewportRef.current;
+    if (!el || activeIndex === null) return;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0) setScreenWidth(rect.width);
+    };
+
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeIndex]);
+
+  const clearTvTimers = useCallback(() => {
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
+    if (minStaticTimerRef.current !== null) {
+      window.clearTimeout(minStaticTimerRef.current);
+      minStaticTimerRef.current = null;
+    }
+    if (maxStaticTimerRef.current !== null) {
+      window.clearTimeout(maxStaticTimerRef.current);
+      maxStaticTimerRef.current = null;
+    }
+    if (osdTimerRef.current !== null) {
+      window.clearTimeout(osdTimerRef.current);
+      osdTimerRef.current = null;
+    }
+  }, []);
+
+  const flashCornerChannelOsd = useCallback(() => {
+    if (osdTimerRef.current !== null) {
+      window.clearTimeout(osdTimerRef.current);
+    }
+    setShowCornerOsd(true);
+    osdTimerRef.current = window.setTimeout(() => {
+      setShowCornerOsd(false);
+    }, 1800);
+  }, []);
+
+  const finishTuningIfReady = useCallback(() => {
+    if (minStaticPassedRef.current && iframeReadyRef.current) {
+      setTvStaticActive(false);
+      if (maxStaticTimerRef.current !== null) {
+        window.clearTimeout(maxStaticTimerRef.current);
+        maxStaticTimerRef.current = null;
+      }
+      flashCornerChannelOsd();
+    }
+  }, [flashCornerChannelOsd]);
+
+  const startTuningBurst = useCallback(
+    (channelNum: number, label: string, minMs = 620, maxMs = 2400) => {
+      minStaticPassedRef.current = false;
+      iframeReadyRef.current = false;
+      setTvStaticChannel(channelNum);
+      setTvStaticLabel(label);
+      setTvStaticActive(true);
+      setShowCornerOsd(false);
+
+      if (!tvMuted) {
+        playTvStaticSound(380, 0.045);
+      }
+
+      if (minStaticTimerRef.current !== null) {
+        window.clearTimeout(minStaticTimerRef.current);
+      }
+      minStaticTimerRef.current = window.setTimeout(() => {
+        minStaticPassedRef.current = true;
+        finishTuningIfReady();
+      }, minMs);
+
+      if (maxStaticTimerRef.current !== null) {
+        window.clearTimeout(maxStaticTimerRef.current);
+      }
+      maxStaticTimerRef.current = window.setTimeout(() => {
+        setTvStaticActive(false);
+        flashCornerChannelOsd();
+      }, maxMs);
+    },
+    [tvMuted, finishTuningIfReady, flashCornerChannelOsd]
+  );
+
+  useEffect(() => {
+    return () => clearTvTimers();
+  }, [clearTvTimers]);
+
   const filteredVideos = PORTFOLIO_VIDEOS.filter((v) => {
     if (activeFilter === "Todos") return true;
     if (activeFilter === "Widescreen") return v.orientation === "horizontal";
@@ -255,35 +370,58 @@ export const DriveVideoGallery: React.FC = () => {
       ? filteredVideos[activeIndex]
       : null;
 
-  const openVideoAt = useCallback((idx: number) => {
-    setIframeLoaded(false);
-    setActiveIndex(idx);
-  }, []);
+  const openVideoAt = useCallback(
+    (idx: number) => {
+      clearTvTimers();
+      setIframeLoaded(false);
+      setActiveIndex(idx);
+      setDialRotation((deg) => deg + 30);
+      startTuningBurst(idx + 1, "SINTONIZANDO...", 680, 2500);
+    },
+    [clearTvTimers, startTuningBurst]
+  );
 
   const closeVideoModal = useCallback(() => {
+    clearTvTimers();
+    setTvStaticActive(false);
+    setShowCornerOsd(false);
     setActiveIndex(null);
     setIframeLoaded(false);
-  }, []);
+  }, [clearTvTimers]);
 
-  const goPrev = useCallback(() => {
-    setActiveIndex((prev) => {
-      if (prev === null || filteredVideos.length === 0) return prev;
-      setIframeLoaded(false);
-      return (prev - 1 + filteredVideos.length) % filteredVideos.length;
-    });
-  }, [filteredVideos.length]);
+  const switchChannelBy = useCallback(
+    (delta: number) => {
+      if (activeIndex === null || filteredVideos.length === 0) return;
+      const nextIdx =
+        (activeIndex + delta + filteredVideos.length) % filteredVideos.length;
 
-  const goNext = useCallback(() => {
-    setActiveIndex((prev) => {
-      if (prev === null || filteredVideos.length === 0) return prev;
-      setIframeLoaded(false);
-      return (prev + 1) % filteredVideos.length;
-    });
-  }, [filteredVideos.length]);
+      clearTvTimers();
+      setDialRotation((deg) => deg + (delta > 0 ? 30 : -30));
+      // Immediately cover current channel with TV static before changing source
+      startTuningBurst(nextIdx + 1, "MUDANDO CANAL...", 780, 2600);
 
-  // Lock background scroll (including iOS Safari touch-scroll) & enable keyboard navigation in modal
+      switchTimerRef.current = window.setTimeout(() => {
+        setIframeLoaded(false);
+        setActiveIndex(nextIdx);
+      }, 280);
+    },
+    [activeIndex, filteredVideos.length, clearTvTimers, startTuningBurst]
+  );
+
+  const goPrev = useCallback(() => switchChannelBy(-1), [switchChannelBy]);
+  const goNext = useCallback(() => switchChannelBy(1), [switchChannelBy]);
+
+  const handleIframeLoad = useCallback(() => {
+    setIframeLoaded(true);
+    iframeReadyRef.current = true;
+    finishTuningIfReady();
+  }, [finishTuningIfReady]);
+
+  const isModalOpen = activeIndex !== null;
+
+  // Lock background scroll cleanly while TV modal is open (never re-runs on channel switch)
   useEffect(() => {
-    if (activeIndex === null) return;
+    if (!isModalOpen) return;
     const scrollY = window.scrollY;
     const prevBodyStyle = {
       overflow: document.body.style.overflow,
@@ -303,6 +441,21 @@ export const DriveVideoGallery: React.FC = () => {
     document.body.style.right = "0";
     document.body.style.width = "100%";
 
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyStyle.overflow;
+      document.body.style.position = prevBodyStyle.position;
+      document.body.style.top = prevBodyStyle.top;
+      document.body.style.left = prevBodyStyle.left;
+      document.body.style.right = prevBodyStyle.right;
+      document.body.style.width = prevBodyStyle.width;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isModalOpen]);
+
+  // Enable keyboard channel navigation while TV modal is open
+  useEffect(() => {
+    if (!isModalOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         closeVideoModal();
@@ -313,18 +466,8 @@ export const DriveVideoGallery: React.FC = () => {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyStyle.overflow;
-      document.body.style.position = prevBodyStyle.position;
-      document.body.style.top = prevBodyStyle.top;
-      document.body.style.left = prevBodyStyle.left;
-      document.body.style.right = prevBodyStyle.right;
-      document.body.style.width = prevBodyStyle.width;
-      window.scrollTo(0, scrollY);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [activeIndex, closeVideoModal, goPrev, goNext]);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isModalOpen, closeVideoModal, goPrev, goNext]);
 
   const handleThumbError = (fileId: string) => {
     setThumbStage((prev) => {
@@ -505,7 +648,7 @@ export const DriveVideoGallery: React.FC = () => {
       )}
 
       {/* ============================================================
-          FULLSCREEN DARK LIGHTBOX PLAYER MODAL (WITH PREV / NEXT)
+          VINTAGE CRT TELEVISION MODAL (WITH RABBIT-EAR ANTENNAS & STATIC)
          ============================================================ */}
       <AnimatePresence>
         {activeVideo && activeIndex !== null && (
@@ -514,111 +657,287 @@ export const DriveVideoGallery: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22 }}
             onClick={closeVideoModal}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md overscroll-none touch-none"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md overscroll-none touch-none"
             role="dialog"
             aria-modal="true"
             aria-labelledby="portfolio-video-modal-title"
           >
+            {/* Unified Vintage TV Assembly (Antennas + Cabinet + Feet) */}
             <motion.div
-              key={activeVideo.id}
-              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              key="retro-tv-shell"
+              initial={{ opacity: 0, scale: 0.92, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, scale: 0.94, y: 14 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className={`relative w-full touch-auto ${
-                activeVideo.orientation === "vertical" ? "max-w-xl" : "max-w-4xl"
-              } rounded-3xl bg-neutral-950 border-2 border-white text-white shadow-[0_32px_90px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col max-h-[92dvh]`}
+              className={`relative w-full touch-auto flex flex-col items-center max-h-[96dvh] ${
+                activeVideo.orientation === "vertical"
+                  ? "max-w-[390px] sm:max-w-[440px]"
+                  : "max-w-[800px]"
+              }`}
             >
-              {/* Modal Header */}
-              <div className="px-5 sm:px-6 py-4 border-b border-white/15 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-400">
-                    <span className="text-white font-bold tabular-nums">
-                      {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                      {String(filteredVideos.length).padStart(2, "0")}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeVideo.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeVideo.series}</span>
-                  </div>
-                  <h4
-                    id="portfolio-video-modal-title"
-                    className="font-display font-bold text-base sm:text-lg text-white truncate mt-0.5"
-                  >
-                    {activeVideo.title}
-                  </h4>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={closeVideoModal}
-                  aria-label="Fechar player de vídeo"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              {/* Classic V-Shaped Telescoping Rabbit-Ear Antennas */}
+              <div
+                aria-hidden="true"
+                className="relative w-36 sm:w-52 h-11 sm:h-16 shrink-0 -mb-1 pointer-events-none select-none z-0"
+              >
+                <svg
+                  viewBox="0 0 220 72"
+                  className="w-full h-full overflow-visible"
+                  fill="none"
                 >
-                  <span>Fechar</span>
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+                  <defs>
+                    <linearGradient id="tvAntennaChrome" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#737373" />
+                      <stop offset="45%" stopColor="#f5f5f5" />
+                      <stop offset="100%" stopColor="#525252" />
+                    </linearGradient>
+                    <radialGradient id="tvAntennaBase" cx="50%" cy="35%" r="65%">
+                      <stop offset="0%" stopColor="#525252" />
+                      <stop offset="100%" stopColor="#171717" />
+                    </radialGradient>
+                  </defs>
 
-              {/* Adaptive Player Stage */}
-              <div className="relative bg-black flex items-center justify-center p-3 sm:p-5 overflow-hidden">
-                <div
-                  className={`relative w-full bg-neutral-950 rounded-xl overflow-hidden border border-white/10 ${
-                    activeVideo.orientation === "vertical"
-                      ? "aspect-[9/16] max-w-[360px] max-h-[66vh]"
-                      : "aspect-video"
-                  }`}
-                >
-                  {!iframeLoaded && (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-neutral-950 text-neutral-300">
-                      <Loader2 className="w-6 h-6 animate-spin text-white" />
-                      <span className="font-mono text-xs text-neutral-400">
-                        Carregando vídeo...
-                      </span>
-                    </div>
-                  )}
-
-                  <iframe
-                    key={activeVideo.fileId}
-                    src={`https://drive.google.com/file/d/${encodeURIComponent(
-                      activeVideo.fileId
-                    )}/preview`}
-                    title={activeVideo.title}
-                    allow="autoplay; fullscreen; encrypted-media"
-                    allowFullScreen
-                    onLoad={() => setIframeLoaded(true)}
-                    className="w-full h-full border-0"
+                  {/* Left antenna telescoping rod */}
+                  <line
+                    x1="103"
+                    y1="58"
+                    x2="26"
+                    y2="8"
+                    stroke="url(#tvAntennaChrome)"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
                   />
+                  <line
+                    x1="103"
+                    y1="58"
+                    x2="66"
+                    y2="34"
+                    stroke="#a3a3a3"
+                    strokeWidth="4.6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="24" cy="7" r="4.5" fill="#e5e5e5" stroke="#262626" strokeWidth="1.2" />
+
+                  {/* Right antenna telescoping rod */}
+                  <line
+                    x1="117"
+                    y1="58"
+                    x2="194"
+                    y2="8"
+                    stroke="url(#tvAntennaChrome)"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="117"
+                    y1="58"
+                    x2="154"
+                    y2="34"
+                    stroke="#a3a3a3"
+                    strokeWidth="4.6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="196" cy="7" r="4.5" fill="#e5e5e5" stroke="#262626" strokeWidth="1.2" />
+
+                  {/* Central swivel turret dome */}
+                  <ellipse cx="110" cy="67" rx="22" ry="7" fill="#0a0a0a" />
+                  <path
+                    d="M90 67 C90 54, 130 54, 130 67 Z"
+                    fill="url(#tvAntennaBase)"
+                    stroke="#525252"
+                    strokeWidth="1.2"
+                  />
+                  <circle cx="110" cy="60" r="3" fill="#a3a3a3" />
+                </svg>
+              </div>
+
+              {/* Vintage CRT Television Cabinet Body */}
+              <div className="relative z-10 w-full flex flex-col overflow-hidden max-h-[calc(96dvh-3.5rem)] rounded-[24px] sm:rounded-[32px] bg-gradient-to-b from-neutral-800 via-neutral-900 to-neutral-950 border-[3px] border-neutral-500/80 p-3 sm:p-4 text-white shadow-[0_36px_90px_rgba(0,0,0,0.92),inset_0_2px_1px_rgba(255,255,255,0.22),inset_0_-6px_14px_rgba(0,0,0,0.75)]">
+                {/* Brushed Metallic Corner Screws */}
+                <span aria-hidden="true" className="hidden sm:block absolute top-3 left-3 w-2 h-2 rounded-full bg-neutral-700 border border-neutral-500/70 shadow-inner" />
+                <span aria-hidden="true" className="hidden sm:block absolute top-3 right-3 w-2 h-2 rounded-full bg-neutral-700 border border-neutral-500/70 shadow-inner" />
+                <span aria-hidden="true" className="hidden sm:block absolute bottom-3 left-3 w-2 h-2 rounded-full bg-neutral-700 border border-neutral-500/70 shadow-inner" />
+                <span aria-hidden="true" className="hidden sm:block absolute bottom-3 right-3 w-2 h-2 rounded-full bg-neutral-700 border border-neutral-500/70 shadow-inner" />
+
+                {/* Top Television Header Strip */}
+                <div className="shrink-0 px-2 sm:px-3 pb-2.5 sm:pb-3 border-b border-white/10 flex items-center justify-between gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-neutral-400 truncate">
+                      <span className="text-emerald-300 font-bold tabular-nums tracking-wider shrink-0">
+                        CH {String(activeIndex + 1).padStart(2, "0")}/
+                        {String(filteredVideos.length).padStart(2, "0")}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate">{activeVideo.category}</span>
+                      <span aria-hidden="true" className="hidden sm:inline">·</span>
+                      <span className="hidden sm:inline truncate">{activeVideo.series}</span>
+                    </div>
+                    <h4
+                      id="portfolio-video-modal-title"
+                      className="font-display font-bold text-sm sm:text-base text-white truncate mt-0.5"
+                    >
+                      {activeVideo.title}
+                    </h4>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={closeVideoModal}
+                    aria-label="Desligar e fechar TV"
+                    className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3.5 sm:py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
+                  >
+                    <span className="hidden sm:inline">Fechar</span>
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Recessed Curved CRT Screen Well — Outer Bezel Separated from Pure Aspect Viewport */}
+                <div className="flex-1 min-h-0 flex items-center justify-center py-2.5 sm:py-3.5 px-0.5 sm:px-2">
+                  <div
+                    className={`mx-auto max-w-full p-[5px] sm:p-[7px] rounded-[22px] sm:rounded-[28px] bg-neutral-950 ring-1 ring-white/15 shadow-[inset_0_4px_20px_rgba(0,0,0,0.95),0_2px_0_rgba(255,255,255,0.12)] ${
+                      !tvStaticActive && iframeLoaded ? "crt-tune-in" : ""
+                    }`}
+                  >
+                    <div
+                      ref={screenViewportRef}
+                      className={`relative max-w-full rounded-[17px] sm:rounded-[21px] bg-black overflow-hidden ${
+                        activeVideo.orientation === "vertical"
+                          ? "w-[min(calc(100vw-3.25rem),calc(56dvh*9/16))] sm:w-[min(360px,calc(62dvh*9/16))] aspect-[9/16]"
+                          : "w-[min(calc(100vw-3.25rem),calc(56dvh*16/9))] sm:w-[min(740px,calc(62dvh*16/9))] aspect-video"
+                      }`}
+                    >
+                      {/* Embedded Google Drive Video Player
+                          Vertical videos ALWAYS use a stable 405x720 (exact 9:16) logical frame scaled to fit,
+                          preventing Drive's narrow-player left offset and right-edge crop without remounting. */}
+                      <div
+                        className={
+                          activeVideo.orientation === "vertical"
+                            ? "absolute top-0 left-0 w-[405px] h-[720px] origin-top-left"
+                            : "absolute inset-0 w-full h-full"
+                        }
+                        style={
+                          activeVideo.orientation === "vertical"
+                            ? {
+                                transform: `scale(${
+                                  screenWidth > 0 ? screenWidth / 405 : 1
+                                })`,
+                              }
+                            : undefined
+                        }
+                      >
+                        <iframe
+                          key={activeVideo.fileId}
+                          src={`https://drive.google.com/file/d/${encodeURIComponent(
+                            activeVideo.fileId
+                          )}/preview`}
+                          title={activeVideo.title}
+                          scrolling="no"
+                          allow="autoplay; fullscreen; encrypted-media"
+                          allowFullScreen
+                          onLoad={handleIframeLoad}
+                          className="block w-full h-full border-0 relative z-0"
+                        />
+                      </div>
+
+                      {/* Ultra-subtle curved CRT glass scanlines & edge vignette (clicks pass through) */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10 crt-vignette"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10 crt-scanlines opacity-15"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent"
+                      />
+
+                      {/* Brief Retro Corner Channel Readout after tuning in */}
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute top-2.5 right-3 z-10 font-mono text-xs sm:text-sm font-black tracking-[0.18em] text-emerald-300 drop-shadow-[0_0_8px_rgba(110,231,183,0.9)] transition-opacity duration-500 ${
+                          showCornerOsd && !tvStaticActive ? "opacity-95" : "opacity-0"
+                        }`}
+                      >
+                        CH {String(activeIndex + 1).padStart(2, "0")}
+                      </div>
+
+                      {/* Real Animated CRT Static Snow Burst on Open & Channel Switch */}
+                      <RetroTvStaticOverlay
+                        active={tvStaticActive}
+                        channelNumber={tvStaticChannel}
+                        label={tvStaticLabel}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Unified Lower Control Deck — Identical & Rock-Solid on Mobile, Vertical, and Horizontal */}
+                <div className="shrink-0 pt-2.5 sm:pt-3 px-1 sm:px-3 border-t border-white/10 grid grid-cols-[auto_1fr_auto] items-center gap-3">
+                  {/* Remote Control Previous Channel Icon Button */}
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Canal anterior"
+                    title="Anterior"
+                    className="w-11 h-11 rounded-xl border border-neutral-500/80 bg-neutral-900 hover:border-white hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-[0_3px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.16)] active:scale-95"
+                  >
+                    <SkipBack className="w-4 h-4 fill-current" />
+                  </button>
+
+                  {/* Center Authentic TV Hardware Controls (Fits cleanly even inside 320px mobile & vertical TV) */}
+                  <div className="flex items-center justify-center gap-3 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setTvMuted((m) => !m)}
+                      aria-label={tvMuted ? "Ativar som de chiado da TV" : "Silenciar som de chiado da TV"}
+                      title={tvMuted ? "Ativar chiado" : "Silenciar chiado"}
+                      className="w-9 h-9 rounded-full border border-neutral-700 bg-neutral-900 hover:border-white/70 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      {tvMuted ? (
+                        <VolumeX className="w-4 h-4" />
+                      ) : (
+                        <Volume2 className="w-4 h-4" />
+                      )}
+                    </button>
+
+                    {/* Rotating Channel Dial Knob */}
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Girar seletor para próximo canal"
+                      title="Trocar canal"
+                      className="relative w-9 h-9 rounded-full bg-gradient-to-b from-neutral-600 to-neutral-950 border border-neutral-500 shadow-[0_3px_6px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.3)] flex items-center justify-center cursor-pointer transition-transform duration-300 ease-out shrink-0"
+                      style={{ transform: `rotate(${dialRotation}deg)` }}
+                    >
+                      <span className="w-[2px] h-3 bg-white rounded-full -translate-y-1.5" />
+                    </button>
+                  </div>
+
+                  {/* Remote Control Next Channel Icon Button */}
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Próximo canal"
+                    title="Próximo"
+                    className="w-11 h-11 rounded-xl border border-neutral-500/80 bg-neutral-900 hover:border-white hover:bg-white text-white hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-[0_3px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.16)] active:scale-95"
+                  >
+                    <SkipForward className="w-4 h-4 fill-current" />
+                  </button>
                 </div>
               </div>
 
-              {/* Modal Bottom Controls: Prev / Next Production */}
-              <div className="px-5 sm:px-6 py-3.5 border-t border-white/15 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/25 hover:border-white hover:bg-white text-white hover:text-black text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Anterior</span>
-                </button>
-
-                <span className="hidden sm:inline font-mono text-[11px] text-neutral-400">
-                  Use ← → para navegar · ESC para fechar
-                </span>
-
-                <button
-                  type="button"
-                  onClick={goNext}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/25 hover:border-white hover:bg-white text-white hover:text-black text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span>Próximo</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+              {/* Classic Stubby Vintage TV Feet */}
+              <div
+                aria-hidden="true"
+                className="w-full px-12 sm:px-20 flex items-center justify-between -mt-0.5 pointer-events-none shrink-0"
+              >
+                <div className="w-10 sm:w-14 h-2 sm:h-3 rounded-b-lg bg-gradient-to-b from-neutral-900 to-black border-x border-b border-neutral-600/60 shadow-lg" />
+                <div className="w-10 sm:w-14 h-2 sm:h-3 rounded-b-lg bg-gradient-to-b from-neutral-900 to-black border-x border-b border-neutral-600/60 shadow-lg" />
               </div>
             </motion.div>
           </motion.div>
